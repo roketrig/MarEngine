@@ -65,7 +65,7 @@ function shell(cfg) {
 
 export function startViewer(cfg) {
   shell(cfg);
-  const { PARTS, CATEGORIES } = cfg;
+  let PARTS = cfg.PARTS; const CATEGORIES = cfg.CATEGORIES;
 
   const canvas = document.getElementById('c');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
@@ -94,6 +94,10 @@ export function startViewer(cfg) {
 
   const model = cfg.build();
   scene.add(model.root);
+  if (cfg.filterParts) {
+    const used = new Set(model.pickables.map(m => m.userData.part));
+    PARTS = Object.fromEntries(Object.entries(cfg.PARTS).filter(([k]) => used.has(k)));
+  }
 
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;

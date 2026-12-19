@@ -7,6 +7,7 @@ Makine zabiti / makineci eğitimi için hazırlanmış, tarayıcıda çalışan 
   - `index.html` – ana sayfa
   - `makine-dairesi.html` – makine dairesi genel yerleşimi (katlar, ~55 sistem/cihaz, kat filtresi, katları ayırma)
   - `jenerator.html` – 4 zamanlı dizel jeneratör seti (6 silindir sıralı + fırçasız alternatör, valf mekanizması, 720° çevrim göstergesi)
+  - `yat.html` – yat ve tekne motorları: `dt-2t.html`, `dt-4t.html` (dıştan takma), `ic-dizel.html` (içten takma dizel, turbo/atmosferik), `sterndrive.html`, `saildrive.html`, `ips.html`
   - `ana-makine.html` – 2 zamanlı kroshed ana makine (MAN B&W S60ME-C tipine benzer, 6 silindir, çalışan mekanizma, kesit, faz göstergesi)
   - `js/viewer.js` ortak görüntüleyici · `js/data/` parça bilgi verileri
 - `arastirma/` – içerik kaynağı: araştırma notları ve kaynak listesi (`KAYNAKLAR.md`)

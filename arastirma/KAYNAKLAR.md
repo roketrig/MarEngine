@@ -40,6 +40,14 @@
 - Saildrive diyafram (Volvo 7 yıl, Yanmar 5 yıl): https://www.sailboat-cruising.com/Saildrive-Maintenance-and-Volvo-Penta.html
 - Evinrude üretimin durması (BRP, Mayıs 2020): https://boatingindustry.com/news/2020/05/28/brp-exits-outboard-motor-business/
 - Impeller değişimi: https://www.boatus.com/expert-advice/expert-advice-archive/2013/october/replacing-an-outboards-water-pump
+- Benzinli teknede blower 4 dakika (33 CFR 183.610): https://www.law.cornell.edu/cfr/text/33/183.610
+- Geri tepme alev kontrolü / alev tutucu (46 CFR 25.35-1): https://www.ecfr.gov/current/title-46/chapter-I/subchapter-C/part-25/subpart-25.35/section-25.35-1
+- Volvo Penta IPS (öne bakan karşı dönüşlü pervaneler, pod arkasından egzoz, joystick): https://volvopenta.com/marine/products/volvo-penta-ips · https://www.boats.com/reviews/volvo-penta-ips-propulsion-system
+- Anti-sifon valfi (vented loop): https://boatus.com/expert-advice/expert-advice-archive/2018/april/anti-siphon-valve-basics · https://www.westmarine.com/west-advisor/Exhaust-System-Basics.html
+- Salmastra damla oranı, kuru conta, cutless: https://www.westmarine.com/west-advisor/Stuffing-Boxes-Shaft-Seals-and-Shaft-Bearings.html · https://www.practical-sailor.com/systems-propulsion/stuffing-box-care/
+- Sterndrive körük muayenesi / değişimi: https://www.westmarine.com/spring-maintenance/how-to-inspect-outdrive-bellows.html
+- 2 zamanlı karter süpürme, dil valf, yağ enjeksiyonu (patentler): https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/7331315 · https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/7007656
+- Dıştan takma 4T dikey krank / triger kayışı (patent): https://patents.justia.com/patent/20040127116
 
 ## Henüz teyit edilemeyenler (~ ile işaretli)
 - 2 zamanlı MEP / Pmax / süpürme hava basıncı sayıları (seriye göre değişir; motorun Project Guide'ına bakılmalı)
