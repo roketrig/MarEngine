@@ -88,6 +88,17 @@ export const PARTS = {
     iliskili: ['scav-ports', 'piston-rings', 'liner', 'turning-gear'],
     dogrulama: '~ Muayene sıklığı şirkete ve motora göre değişir.',
   },
+  'engine-platform': {
+    tr: 'Motor platformları ve korkuluklar', en: 'Engine platforms & handrails', cat: 'yapi',
+    ozet: 'Motorun çevresindeki ızgaralı çalışma platformları, merdivenler ve korkuluklar.',
+    gorev: 'Silindir kapakları, HCU\'lar, yakıt valfleri ve egzoz valfleri gibi yüksekteki parçalara bakım ve kontrol için güvenli erişim sağlar.',
+    konum: 'Bu modelde manevra tarafında, silindir kapağı seviyesinde. Gerçek gemilerde motorun çevresinde birkaç seviyede bulunur ~.',
+    malzeme: 'Çelik çerçeve, ızgara (grating) döşeme, boru korkuluklar ve dikmeler.',
+    calisma: 'Izgara döşeme yağ ve suyun birikmesini önler; korkuluk düşmeye karşı korur.',
+    bakim: ['Izgara ve korkuluk sağlamlığı', 'Kaygan yüzey (yağ) temizliği'],
+    ariza: ['Gevşek ızgara → düşme riski'],
+    iliskili: ['cyl-cover', 'hcu', 'local-stand'],
+  },
   'tie-rod': {
     tr: 'Gergi cıvataları', en: 'Tie rods', cat: 'yapi',
     ozet: 'Bedplate, kolon ve silindir bloğunu ön gerilmeyle birbirine bağlayan uzun cıvatalar.',

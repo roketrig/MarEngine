@@ -3,6 +3,7 @@
 // Seviyeler: tank top y=0, alt platform y=5, orta platform y=9.5, üst platform y=14, ana güverte y=20
 import * as THREE from 'three';
 import { buildEngine } from './engine2t.js';
+import * as D from './details.js';
 
 export const Y = { TT: 0, LP: 5.0, MP: 9.5, UP: 14.0, DK: 20.0 };
 const XF = -15, XA = 13;            // makine dairesi baş / kıç perdeleri
@@ -370,6 +371,42 @@ export function buildEngineRoom() {
   for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) P(cyl(0.14, 1.5, mFire, 12), 'co2-room', -8.0 + i * 0.8, Y.DK + 0.75, -10.0 + j * 0.45, { label: 'CO₂ tüpü' });
   P(box(1.2, 1.6, 0.3, mElec), 'co2-room', -4.0, Y.DK + 1.2, -5.0, { label: 'Serbest bırakma dolabı (alarm)' });
   P(cylX(0.08, 7, mFire), 'co2-room', -6.0, 19.6, -5.5, { label: 'CO₂ dağıtım hattı' });
+
+  // ───────── BORU HATLARI (renk kodlu) VE KABLO KANALLARI ─────────
+  {
+    const pipeDefs = [ // [ad, renk, yarıçap]
+      ['Deniz suyu hattı', 0x2f9e5f, 0.16], ['Tatlı su hattı', 0x3c7fd0, 0.09], ['Yakıt hattı', 0x7a4b2a, 0.07],
+      ['Yağlama yağı hattı', 0xd6b300, 0.07], ['Buhar hattı (yalıtımlı)', 0xc8ccd0, 0.1], ['Basınçlı hava hattı', 0x7fc6e8, 0.06], ['Yangın hattı', 0xd04545, 0.1],
+    ];
+    const mHang = M('hanger', 0x6d7680, { metal: 0.6 });
+    const levels = [[Y.LP, 0], [Y.MP, 1], [Y.UP, 2]];
+    for (const [ceil, lvl] of levels) {
+      const yTop = ceil - 0.35;
+      pipeDefs.forEach(([ad, col, r], k) => {
+        const z = -10.45 + k * 0.36, y = yTop - (k % 2) * 0.22;
+        const g = D.pipeGeo([[XF + 0.6, y, z], [XA - 0.6, y, z]], r, { flanges: 'all', flangeCount: 8 });
+        P(new THREE.Mesh(g, M('pipe' + k, col, { metal: 0.35, rough: 0.5 })), 'piping', undefined, undefined, undefined, { level: lvl, label: ad });
+      });
+      // askılar
+      const hang = [];
+      for (let x = XF + 1.5; x < XA - 0.5; x += 3) hang.push({ p: [x, yTop - 0.11, -9.4], size: [0.08, 0.5, 2.6] });
+      P(new THREE.Mesh(D.ribsGeo(hang), mHang), 'piping', undefined, undefined, undefined, { level: lvl, label: 'Boru askıları' });
+      // kablo kanalı (sancak tarafı tavan)
+      const tr = [];
+      for (const z of [9.6, 10.2]) tr.push({ p: [(XF + XA) / 2, yTop + 0.05, z], size: [XA - XF - 1.2, 0.1, 0.03] });
+      for (let x = XF + 1; x < XA - 0.6; x += 0.5) tr.push({ p: [x, yTop + 0.0, 9.9], size: [0.03, 0.02, 0.6] });
+      P(new THREE.Mesh(D.ribsGeo(tr), M('tray', 0x9aa3ab, { metal: 0.6 })), 'cable-tray', undefined, undefined, undefined, { level: lvl });
+      const cab = [];
+      for (let k = 0; k < 6; k++) cab.push([[XF + 0.8, yTop + 0.04, 9.7 + k * 0.08], [XA - 0.8, yTop + 0.04, 9.7 + k * 0.08]]);
+      P(new THREE.Mesh(D.mergeAll(cab.map(c => D.pipeGeo(c, 0.025, { flanges: [] }))), M('cable', 0x1c1c1c, { rough: 0.8 })), 'cable-tray', undefined, undefined, undefined, { level: lvl, label: 'Güç ve kontrol kabloları' });
+    }
+    // dikey inişler: deniz suyu ana hattından pompalara ve soğutuculara
+    const mSW = M('pipe0', 0x2f9e5f);
+    P(new THREE.Mesh(D.pipeGeo([[-10.5, Y.LP - 0.35, -10.45], [-10.5, 1.6, -10.45], [-10.5, 1.6, -9.2]], 0.16, { flanges: 'all' }), mSW), 'piping', undefined, undefined, undefined, { level: 0, label: 'Deniz suyu ana hattı (pompa çıkışı)' });
+    P(new THREE.Mesh(D.pipeGeo([[7.3, Y.LP - 0.35, -10.45], [7.3, Y.LP + 0.9, -10.45], [7.3, Y.LP + 0.9, -9.1]], 0.16, { flanges: 'all' }), mSW), 'piping', undefined, undefined, undefined, { level: 0, label: 'Merkezi soğutucu deniz suyu girişi' });
+    P(new THREE.Mesh(D.pipeGeo([[-13.4, Y.UP - 0.35, -9.73], [-13.4, Y.UP - 0.35, 6.3], [-13.4, Y.UP + 0.5, 6.3]], 0.07, { flanges: 'ends' }), M('pipe2', 0x7a4b2a)), 'piping', undefined, undefined, undefined, { level: 2, label: 'Yakıt transfer hattı (çökeltme tankına)' });
+    P(new THREE.Mesh(D.pipeGeo([[9.3, Y.UP + 4.4, 8.2], [9.3, Y.UP + 5.2, 8.2], [9.3, Y.UP + 5.2, -9.0], [9.3, Y.UP - 0.35, -9.0]], 0.1, { flanges: 'all' }), M('pipe4', 0xc8ccd0)), 'piping', undefined, undefined, undefined, { level: 3, label: 'Ana buhar hattı (kazandan)' });
+  }
 
   // ───────── pickables ─────────
   const pickables = [];

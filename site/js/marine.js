@@ -2,6 +2,7 @@
 // kit(): malzeme, geometri, parça kaydı, patlatma, röntgen, kesit
 // engineCore(): sıralı / V, 2 veya 4 zamanlı, dizel veya benzinli çalışan motor çekirdeği
 import * as THREE from 'three';
+import * as D from './details.js';
 
 const DEG = Math.PI / 180;
 export const wrap = (a, m) => ((a % m) + m) % m;
@@ -203,6 +204,31 @@ export function engineCore(K, o) {
       for (const s of [-1, 1]) K.add(K.box(pitch * 0.6, 0.003, bore * 0.22, K.M('reedPet', 0x8899aa, { metal: 0.6 })), 'reed-valve', [0, -bore * 1.6, 0], { at: [c.x, -R - bore * 0.66, s * bore * 0.15], rot: [s * 0.35, 0, 0], parent: g, cyl: c.i, label: 'Dil plakası' });
     }
     refs.push(ref);
+  }
+  // ── detaylar: kapak / karter cıvataları, blok nervürleri ──
+  {
+    const mBolt = K.M('bolt', 0x7d858c, { metal: 0.8, rough: 0.35 });
+    const br = Math.max(0.004, bore * 0.06), bh = br * 0.85;
+    const nPerSide = nb * 2 + 1;
+    bankGroups.forEach((bg) => {
+      const hb = [];
+      for (const s of [-1, 1]) hb.push(...D.line([xMin + 0.02, deck + headH, s * (bore / 2 + 0.02)], [xMax - 0.02, deck + headH, s * (bore / 2 + 0.02)], nPerSide, [0, 1, 0]));
+      K.add(D.bolts(hb, mBolt, br, bh), 'cyl-head', [0, bore * 2.2, 0], { parent: bg, label: 'Silindir kapağı cıvataları' });
+      if (o.four) K.add(D.bolts(D.rect([xc, deck + headH + bore * 0.42, 0], [0, 1, 0], [1, 0, 0], len * 0.9, bore * 0.85, Math.max(0.04, len / 8)), mBolt, br * 0.7, bh * 0.7), 'cyl-head', [0, bore * 4.2, 0], { parent: bg, label: 'Kapak cıvataları' });
+      const ribs = [];
+      for (let k = 0; k <= nb; k++) for (const s of [-1, 1]) ribs.push({ p: [xMin + 0.02 + (len - 0.04) * k / nb, (ccH * 0.6 + deck) / 2, s * (bore / 2 + 0.017)], size: [bore * 0.08, (deck - ccH * 0.6) * 0.8, 0.008] });
+      K.add(new THREE.Mesh(D.ribsGeo(ribs), mBlock), 'block', [0, 0, 0], { parent: bg, label: 'Blok nervürleri' });
+    });
+    if (o.sump !== false) {
+      const sb = [];
+      const zs = R + bore * 0.4 + 0.002;
+      for (const s of [-1, 1]) sb.push(...D.line([xMin + 0.03, -R * 0.6, s * zs], [xMax - 0.03, -R * 0.6, s * zs], nb * 3, [0, 0, s]));
+      K.add(D.bolts(sb, mBolt, br * 0.8, bh * 0.8), o.four ? 'oil-sump' : 'block', [0, -0.25, 0], { parent: g, label: 'Karter flanşı cıvataları' });
+    }
+    // ön kapak (zaman dişlisi / pompa tarafı)
+    const fx0 = fe > 0 ? xMin - 0.012 : xMax + 0.012;
+    K.add(K.box(0.02, ccH + R * 0.6 + deck * 0.3, (R + bore * 0.45) * 1.7, mBlock), o.four ? 'timing' : 'block', [-fe * bore * 2, 0, 0], { at: [fx0, (ccH - R * 0.6) / 2 + deck * 0.1, 0], parent: g, label: 'Ön kapak (zaman dişlileri)' });
+    K.add(D.bolts(D.rect([fx0 - fe * 0.01, (ccH - R * 0.6) / 2 + deck * 0.1, 0], [-fe, 0, 0], [0, 0, 1], (R + bore * 0.45) * 1.55, ccH + R * 0.5 + deck * 0.25, Math.max(0.04, bore * 0.6)), mBolt, br * 0.8, bh * 0.8), o.four ? 'timing' : 'block', [-fe * bore * 2, 0, 0], { parent: g, label: 'Ön kapak cıvataları' });
   }
   // kam milleri (4T, DOHC şematik)
   const camIts = [];

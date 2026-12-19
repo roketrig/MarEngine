@@ -662,6 +662,29 @@ export const PARTS = {
     iliskili: ['co2-room', 'funnel'],
   },
 
+  piping: {
+    tr: 'Boru hatları (renk kodlu)', en: 'Pipelines (colour-coded)', cat: 'yapi',
+    ozet: 'Makine dairesinin tavan boyunca uzanan deniz suyu, tatlı su, yakıt, yağ, buhar, hava ve yangın hatları.',
+    gorev: 'Akışkanları tanklar, pompalar, eşanjörler ve makineler arasında taşır.',
+    konum: 'Platformların altında, tavan boyunca boru rafları ve askılar üzerinde; dikey inişlerle cihazlara bağlanır.',
+    malzeme: 'Çelik / bakır-nikel (deniz suyu) / paslanmaz borular, flanşlı bağlantılar, contalar, askılar ve kelepçeler.',
+    calisma: 'Borular içindeki akışkana göre renk bantlarıyla işaretlenir; bu modelde ISO 14726 tipi renkler örnek alındı ~ (deniz suyu yeşil, tatlı su mavi, yakıt kahverengi, yağ sarı, buhar gümüş, hava açık mavi, yangın kırmızı). Gerçek gemide renk kodlarını geminin boru diyagramından kontrol et.',
+    bakim: ['Flanş kaçak kontrolü', 'Askı / kelepçe sağlamlığı (titreşim)', 'Yakıt hatlarında sıcak yüzeylere yakıt sıçramasına karşı kalkan / bant'],
+    ariza: ['Flanş contası kaçağı', 'Deniz suyu hattında korozyon / delinme', 'Titreşimden çatlak'],
+    iliskili: ['sw-pump', 'central-cooler', 'fuel-module', 'aux-boiler', 'fire-pump'],
+  },
+  'cable-tray': {
+    tr: 'Kablo kanalları', en: 'Cable trays', cat: 'diger',
+    ozet: 'Güç ve kontrol kablolarını taşıyan tavan kanalları.',
+    gorev: 'Ana panodan cihazlara giden güç kablolarını ve sensör / kontrol kablolarını düzenli ve korumalı taşır.',
+    konum: 'Bu modelde sancak tarafında, platformların altında, tavan boyunca.',
+    malzeme: 'Galvaniz çelik / paslanmaz merdiven tipi kanal, kablo bağları.',
+    calisma: 'Yangın bölmelerinden geçişlerde yangına dayanıklı kablo geçiş elemanları kullanılır ~.',
+    bakim: ['Kablo bağları ve kanal sağlamlığı', 'Yağ / su sızıntısının kablolara gelmesini önlemek'],
+    ariza: ['Titreşimle kablo aşınması → toprak kaçağı'],
+    iliskili: ['msb'],
+  },
+
   // ─── YAPI ───
   hull: {
     tr: 'Tekne kabuğu ve perdeler', en: 'Hull shell & bulkheads', cat: 'yapi',

@@ -89,6 +89,7 @@ function shell(cfg) {
       <div id="orient">${cfg.orient || ''}</div>
       <div id="extra-panel"></div>
       <div id="quiz" class="hidden"></div>
+      <div id="loading"><div class="spin"></div><div>3D model hazırlanıyor…</div></div>
       <div id="toolbar">
         <button id="btn-play" class="tb-btn" title="Oynat / Durdur">⏸</button>
         <label class="tb-group" title="${esc(cfg.rpmTitle || 'Animasyon devri')}">
@@ -163,6 +164,7 @@ export function startViewer(cfg) {
   const model = cfg.build();
   scene.add(model.root);
   enhanceModel(model.root, quality);
+  const hideLoading = () => { const l = document.getElementById('loading'); if (l) { l.classList.add('done'); setTimeout(() => l.remove(), 400); } };
   // gölge kamerası ve zemin gölgesi: modelin boyutuna göre
   const bb = new THREE.Box3().setFromObject(model.root), bs = bb.getSize(new THREE.Vector3()), bc = bb.getCenter(new THREE.Vector3());
   const ext = Math.max(bs.x, bs.y, bs.z);
@@ -502,6 +504,7 @@ export function startViewer(cfg) {
     else renderer.render(scene, camera);
   }
   if (IS_MOBILE) document.getElementById('sidebar').classList.add('collapsed');
+  (renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve()).then(() => requestAnimationFrame(() => requestAnimationFrame(hideLoading))).catch(hideLoading);
   buildTree();
   paint();
   resize();

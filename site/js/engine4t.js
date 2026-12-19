@@ -2,6 +2,7 @@
 // Birim: metre. Eksenler: +X alternatör tarafı (çıkış ucu), −X serbest uç (turbo, pompalar)
 // +Y yukarı, +Z egzoz tarafı, −Z kam mili / yakıt pompası / şarj havası tarafı
 import * as THREE from 'three';
+import * as D from './details.js';
 
 export const N_CYL = 6;
 export const PITCH = 0.40;
@@ -396,6 +397,45 @@ export function buildGenset() {
   for (let k = 0; k < 3; k++) add(cyl(0.02, 0.18, mCopper, 8), 'terminal-box', [0, 0.9, 0], { at: [AX0 + 0.68 + k * 0.12, AR + 0.12, 0.1], label: 'Faz barası (U, V, W)' });
   add(box(0.16, 0.1, 0.12, M('avr', 0x2266aa)), 'avr', [0, 1.2, 0], { at: [AX0 + 0.9, AR + 0.08, -0.1] });
   add(cylZ_(0.04, 0.3, mDark), 'terminal-box', [0, 0.9, 0], { at: [AX0 + 0.8, AR + 0.12, 0.36], label: 'Ana kablo girişi' });
+
+  // ───────── DETAYLAR ─────────
+  {
+    const mBolt = M('bolt', 0x7d858c, { metal: 0.8, rough: 0.35 });
+    const mesh = (g, m) => new THREE.Mesh(g, m);
+    for (let i = 0; i < N_CYL; i++) {
+      const x = cylX(i);
+      add(D.bolts(D.rect([x, 1.49, -0.02], [0, 1, 0], [1, 0, 0], 0.28, 0.34, 0.14), mBolt, 0.009, 0.008), 'cyl-head', [0, 1.9, 0], { cyl: i, label: 'Kulbütör kapağı cıvataları' });
+      for (const s of [-1, 1]) add(D.bolts(D.rect([x, 0.1, s * 0.331], [0, 0, s], [1, 0, 0], 0.22, 0.2, 0.1), mBolt, 0.008, 0.007), 'crankcase-door', [0, 0, s * 0.55], { cyl: i });
+      add(mesh(D.flangeGeo([x, 1.12, 0.235], [0, 0, 1], 0.05, { rF: 0.075, th: 0.015, count: 4, boltR: 0.008 }), mExh), 'exhaust-manifold', [0, 0.6, 0.45], { cyl: i, label: 'Egzoz flanşı' });
+      add(mesh(D.flangeGeo([x - 0.02, 1.1, -0.225], [0, 0, -1], 0.045, { rF: 0.068, th: 0.014, count: 4, boltR: 0.007 }), mAir), 'charge-air-receiver', [0, 0.6, -0.55], { cyl: i, label: 'Emme flanşı' });
+    }
+    // blok nervürleri ve yağ teknesi flanş cıvataları
+    const ribs = [];
+    for (let j = 0; j <= N_CYL; j++) for (const s of [-1, 1]) ribs.push({ p: [bearingX(j), 0.62, s * 0.322], size: [0.03, 0.5, 0.02] });
+    add(mesh(D.ribsGeo(ribs), mBlock), 'engine-block', [0, 0, 0]);
+    const sb = [];
+    for (const s of [-1, 1]) sb.push(...D.line([X0 + 0.05, -0.1, s * 0.302], [X1 - 0.05, -0.1, s * 0.302], 22, [0, 0, s]));
+    add(D.bolts(sb, mBolt, 0.008, 0.007), 'oil-sump', [0, -0.55, 0], { label: 'Karter flanşı cıvataları' });
+    // şase ve takoz cıvataları
+    const fb = [];
+    for (const x of [X0 + 0.15, 0, X1 - 0.15, AX0 + 0.2, AX1 - 0.2]) for (const s of [-1, 1]) fb.push({ p: [x, -0.5, s * 0.42], n: [0, 1, 0] });
+    add(D.bolts(fb, mBolt, 0.016, 0.014), 'base-frame', [0, -0.6, 0], { label: 'Ayak bağlantı cıvataları' });
+    // alternatör uç kalkanı cıvataları, kaldırma halkaları
+    for (const [x, n] of [[AX0, -1], [AX1, 1]]) add(D.bolts(D.circle([x + n * 0.016, 0, 0], [n, 0, 0], AR - 0.04, 16), mBolt, 0.012, 0.01), 'alt-housing', [1.3, 0, 0], { label: 'Uç kalkanı cıvataları' });
+    for (const x of [AX0 + 0.25, AX1 - 0.25]) add(new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.012, 8, 16), mBolt), 'alt-housing', [1.3, 0, 0], { at: [x, AR + 0.04, 0], label: 'Kaldırma halkası' });
+    add(D.bolts(D.rect([AX0 + 0.8, AR + 0.272, 0], [0, 1, 0], [1, 0, 0], 0.44, 0.36, 0.11), mBolt, 0.008, 0.007), 'terminal-box', [0, 0.9, 0], { label: 'Terminal kutusu kapak cıvataları' });
+    add(mesh(D.pipeGeo([[AX0 + 0.8, AR + 0.12, 0.38], [AX0 + 0.8, AR + 0.12, 0.6], [AX0 + 0.8, -0.85, 0.6]], 0.035, { flanges: [], bend: 0.12 }), mDark), 'terminal-box', [0, 0.9, 0], { label: 'Kablo kanalı (ana panoya)' });
+    // turbo birleşim flanşları
+    for (const x of [X0 - 0.4, X0 - 0.54]) add(mesh(D.flangeGeo([x, TCY, TCZ], [1, 0, 0], 0.12, { rF: 0.18, th: 0.02, count: 10, boltR: 0.009 }), mExh), 'turbocharger', [-0.9, 0.7, 0.3], { label: 'Gövde birleşim flanşı' });
+    // su ve yağ boruları
+    add(mesh(D.pipeGeo([[X0 - 0.24, 0.3, 0.18], [X0 - 0.3, 0.3, 0.18], [X0 - 0.3, 0.45, 0.18], [X0 - 0.3, 0.45, 0.34], [X0 + 0.08, 0.45, 0.34]], 0.028, { flanges: 'ends', flangeCount: 4 }), mWater), 'water-pumps', [-0.6, 0, 0.3], { label: 'HT su giriş borusu (bloğa)' });
+    add(mesh(D.pipeGeo([[X0 - 0.24, 0.3, -0.12], [X0 - 0.33, 0.3, -0.12], [X0 - 0.33, 0.66, -0.12], [X0 - 0.42, 0.66, -0.12]], 0.025, { flanges: 'ends', flangeCount: 4 }), M('lt', 0x2f9e8f)), 'water-pumps', [-0.6, 0, 0], { label: 'LT su borusu (şarj havası soğutucuya)' });
+    add(mesh(D.pipeGeo([[X1 - 0.05, 1.27, 0.2], [X1 + 0.02, 1.27, 0.2], [X1 + 0.02, 1.27, 0.42], [-0.85, 1.27, 0.42], [-0.85, 0.64, 0.42], [-0.85, 0.64, 0.38]], 0.025, { flanges: 'ends', flangeCount: 4 }), mWater), 'lo-cooler', [0, 0, 0.6], { label: 'HT su dönüşü (termostatik valfe)' });
+    add(mesh(D.pipeGeo([[X0 - 0.17, -0.05, -0.34], [X0 - 0.17, -0.05, -0.42], [0.3, -0.05, -0.42], [0.3, -0.05, 0.5], [0.3, 0.29, 0.5], [0.3, 0.29, 0.44]], 0.02, { flanges: 'ends', flangeCount: 4 }), mOil), 'lo-filter', [0, 0, 0.6], { label: 'Yağ borusu (pompa → filtre)' });
+    const cl = [];
+    for (let x = X0 + 0.2; x < X1; x += 0.5) { cl.push({ p: [x, 0.74, -0.47], d: [1, 0, 0] }); cl.push({ p: [x, 1.27, 0.42], d: [1, 0, 0] }); }
+    add(mesh(D.clampsGeo(cl, 0.03), mBolt), 'fuel-filter', [0, 0, -0.75], { label: 'Boru kelepçeleri' });
+  }
 
   // ───────── pickables & güncelleme ─────────
   const pickables = [];

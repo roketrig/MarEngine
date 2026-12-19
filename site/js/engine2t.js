@@ -2,6 +2,7 @@
 // Birim: 1 = 1 metre (MAN B&W S60ME-C ölçeğine yakın, şematik)
 // Eksenler: X = motor boyu (+X kıç/aft), Y = yukarı, +Z = egzoz tarafı, -Z = manevra tarafı
 import * as THREE from 'three';
+import * as D from './details.js';
 
 export const N_CYL = 6;
 export const PITCH = 1.05;      // silindir aralığı
@@ -533,6 +534,68 @@ export function buildEngine(opts = {}) {
   add(at(box(0.8, 2.0, 0.6, mPanel), X0 - 1.5, -0.75, -2.0), 'ecs', [-1.4, 0, -1.8]);
   add(at(box(0.8, 2.0, 0.6, mPanel), X0 - 2.35, -0.75, -2.0), 'ecs', [-1.4, 0, -1.8]);
   const mop = box(0.6, 0.4, 0.02, mScreen); mop.position.set(X0 - 1.5, -0.2, -1.69); add(mop, 'ecs', [-1.4, 0, -1.8]);
+
+  // ───────── DETAYLAR: cıvatalar, flanşlar, borular, platform ─────────
+  {
+    const mBolt = M('bolt', 0x7d858c, { metal: 0.8, rough: 0.35 });
+    const mBoltS = M('boltS', 0x7d858c, { structural: true, metal: 0.8, rough: 0.35 });
+    const bset = [];
+    // bedplate üst flanşı (kolon bağlantısı)
+    for (const s of [-1, 1]) bset.push(...D.line([bpX0 + 0.25, 0.455, s * 1.26], [bpX1 - 0.25, 0.455, s * 1.26], 34, [0, 1, 0]));
+    add(D.bolts(bset, mBoltS, 0.035, 0.03), 'bedplate', [0, -2, 0]);
+    // kolon–silindir bloğu birleşim flanşı
+    for (const s of [-1, 1]) add(at(box(LEN + 0.3, 0.09, 0.14, mStructDark), 0, FB1 + 0.02, s * 1.2), 'frame-box', [0, 0, s * 0.6]);
+    const fset = [];
+    for (const s of [-1, 1]) fset.push(...D.line([X0, FB1 + 0.065, s * 1.22], [X1, FB1 + 0.065, s * 1.22], 30, [0, 1, 0]));
+    add(D.bolts(fset, mBoltS, 0.03, 0.025), 'frame-box', [0, 0, 0]);
+    // kolon nervürleri (kaynaklı gövde)
+    const ribs = [];
+    for (let j = 0; j <= N_CYL; j++) for (const s of [-1, 1]) ribs.push({ p: [bearingX(j), 0.9, s * 1.21], size: [0.05, 0.55, 0.06] });
+    add(new THREE.Mesh(D.ribsGeo(ribs), mStruct), 'frame-box', [0, 0, 0]);
+    // karter kapısı cıvataları + tutamaklar
+    for (let i = 0; i < N_CYL; i++) for (const s of [-1, 1]) {
+      const c = [cylX(i), FB0 + 1.5, s * 1.235];
+      add(D.bolts(D.rect(c, [0, 0, s], [1, 0, 0], 0.54, 1.38, 0.23), mBolt, 0.018, 0.015), 'crankcase-door', [0, 0, s * 1.4]);
+      const hd = new THREE.Mesh(D.pipeGeo([[cylX(i) - 0.12, FB0 + 1.15, s * 1.24], [cylX(i) - 0.12, FB0 + 1.15, s * 1.31], [cylX(i) + 0.12, FB0 + 1.15, s * 1.31], [cylX(i) + 0.12, FB0 + 1.15, s * 1.24]], 0.012, { flanges: [], bend: 0.02 }), mBolt);
+      add(hd, 'crankcase-door', [0, 0, s * 1.4]);
+    }
+    // süpürme hava haznesi uç kapakları
+    for (const sx of [-1, 1]) {
+      const cx = sx * (LEN + 0.2) / 2;
+      add(new THREE.Mesh(D.flangeGeo([cx, 6.2, 1.6], [sx, 0, 0], 0.62, { rF: 0.7, th: 0.06, count: 20, boltR: 0.022 }), M('airFl', C.air, { exhaustSide: true, metal: 0.4 })), 'scav-receiver', [0, 0, 2.0]);
+    }
+    // egzoz haznesi uç flanşları ve dal flanşları
+    for (const sx of [-1, 1]) add(new THREE.Mesh(D.flangeGeo([sx * (LEN + 0.1) / 2, 9.0, 1.45], [sx, 0, 0], 0.55, { rF: 0.63, th: 0.05, count: 18, boltR: 0.02 }), mHot), 'exh-receiver', [0, 2.0, 2.2]);
+    for (let i = 0; i < N_CYL; i++) {
+      add(new THREE.Mesh(D.flangeGeo([cylX(i), 8.95, 0.3], [0, 0, 1], 0.18, { rF: 0.25, th: 0.04, count: 8, boltR: 0.014 }), mHot), 'exh-receiver', [0, 2.0, 2.2]);
+      add(new THREE.Mesh(D.flangeGeo([cylX(i), 8.95, 1.0], [0, 0, 1], 0.18, { rF: 0.25, th: 0.04, count: 8, boltR: 0.014 }), mHot), 'exh-receiver', [0, 2.0, 2.2]);
+      // egzoz valfi kafesi üst flanşı
+      add(D.bolts(D.circle([cylX(i), 9.32, 0], [0, 1, 0], 0.235, 8), mBolt, 0.018, 0.016), 'exh-valve', [0, 8.0, 0]);
+      // HCU ön yüz cıvataları
+      add(D.bolts(D.rect([cylX(i), 7.15, -1.53], [0, 0, -1], [1, 0, 0], 0.46, 0.74, 0.23), mBolt, 0.012, 0.01), 'hcu', [0, 1.0, -2.2]);
+      // ceket suyu giriş boruları (manifold → gömlek)
+      add(new THREE.Mesh(D.pipeGeo([[cylX(i) + 0.3, 4.75, -1.05], [cylX(i) + 0.3, 5.0, -1.05], [cylX(i) + 0.3, 5.0, -0.96]], 0.035, { flanges: 'ends', flangeCount: 4 }), mPipeW), 'jcw-pipes', [0, 1.5, -2.0]);
+      // piston soğutma / kroshed yağ boruları (ana hat → kolon)
+      add(new THREE.Mesh(D.pipeGeo([[cylX(i) - 0.3, 0.75, -1.4], [cylX(i) - 0.3, 1.6, -1.4], [cylX(i) - 0.3, 1.6, -1.2]], 0.04, { flanges: 'ends', flangeCount: 4 }), mPipeOil), 'lo-inlet', [0, -0.4, -2.6]);
+    }
+    // turbo gövde birleşim flanşları
+    for (const [x, r] of [[X1 - 1.45, 0.72], [X1 - 0.9, 0.4], [X1 - 0.31, 0.5]]) add(new THREE.Mesh(D.flangeGeo([x, tcY, tcZ], [1, 0, 0], r * 0.9, { rF: r + 0.05, th: 0.05, count: 16, boltR: 0.02 }), mHot), 'tc-rotor', [0, 3.6, 3.4]);
+    // başlatma havası ana borusu flanşları ve kelepçeler
+    add(new THREE.Mesh(D.pipeGeo([[X0, 9.1, -0.62], [X1, 9.1, -0.62]], 0.09, { flanges: 'all', flangeCount: 8 }), mPipeA), 'start-air-pipe', [0, 7.2, -1.2]);
+    // kontrol havası (hava yayları) ve sızıntı yakıt drenaj hatları
+    add(new THREE.Mesh(D.pipeGeo([[X0 - 0.2, 9.62, -0.35], [X1 + 0.1, 9.62, -0.35]], 0.025, { flanges: 'ends' }), M('ctrlAir', 0x9fd0ea, { metal: 0.4 })), 'air-spring', [0, 8.7, 0]);
+    for (let i = 0; i < N_CYL; i++) add(new THREE.Mesh(D.pipeGeo([[cylX(i), 9.62, -0.35], [cylX(i), 9.62, -0.2], [cylX(i), 9.45, -0.2]], 0.012, { flanges: [], bend: 0.04 }), M('ctrlAir', 0x9fd0ea)), 'air-spring', [0, 8.7, 0]);
+    add(new THREE.Mesh(D.pipeGeo([[X0 - 0.1, 6.05, -1.1], [X1 + 0.3, 6.05, -1.1], [X1 + 0.5, 5.5, -1.2], [X1 + 0.5, 1.0, -1.3]], 0.05, { flanges: 'all', flangeCount: 6 }), mPipeF), 'fuel-pipes', [0, 0, -3.2]);
+    // boru kelepçeleri (yakıt ve hidrolik hattı)
+    const cl = [];
+    for (let x = X0 + 0.4; x < X1; x += 0.9) { cl.push({ p: [x, 6.45, -1.75], d: [1, 0, 0] }); cl.push({ p: [x, 6.72, -1.6], d: [1, 0, 0] }); }
+    add(new THREE.Mesh(D.clampsGeo(cl, 0.07), mBolt), 'fuel-pipes', [0, 0, -3.2]);
+    // manevra tarafı üst platform (silindir kapağı seviyesi) + korkuluk
+    const PY = 8.42;
+    add(new THREE.Mesh(D.gratingGeo(X0 - 0.3, X1 + 0.3, -2.2, -1.05, PY), M('grate', 0x9a9f72, { structural: true, metal: 0.5, rough: 0.5 })), 'engine-platform', [0, 3.0, -2.5]);
+    add(new THREE.Mesh(D.railingGeo([[X0 - 0.3, PY, -1.06], [X0 - 0.3, PY, -2.2], [X1 + 0.3, PY, -2.2], [X1 + 0.3, PY, -1.06]], 1.0, { r: 0.025, post: 1.0 }), M('rail', 0xe0b020, { metal: 0.3 })), 'engine-platform', [0, 3.0, -2.5]);
+    for (const x of [X0 - 0.2, X1 + 0.2]) add(at(box(0.08, PY - 4.6, 0.08, M('rail', 0xe0b020)), x, (PY + 4.6) / 2, -2.15), 'engine-platform', [0, 3.0, -2.5]);
+  }
 
   // ───────── malzeme listesi / pickables ─────────
   const pickables = [];
