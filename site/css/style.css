@@ -145,10 +145,30 @@ body.home { overflow: auto; background: radial-gradient(ellipse at 50% 0%, #2631
 .modal-card h2 { margin-top: 0; }
 .modal-card h3 { font-size: 14px; margin-bottom: 4px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
 
-@media (max-width: 900px) {
-  #sidebar { position: absolute; height: 100%; }
-  #info { position: absolute; right: 0; height: 100%; width: 100%; min-width: 0; }
-  #info.closed { margin-right: -100%; }
-  #phase { transform: scale(.85); transform-origin: top right; }
+@media (max-width: 900px), (pointer: coarse) and (max-width: 1100px) {
+  #app { height: 100dvh; }
+  html, body { height: 100dvh; }
+  #sidebar { position: absolute; height: 100%; width: min(86vw, 320px); min-width: 0; box-shadow: 4px 0 24px rgba(0,0,0,.5); }
+  #sidebar.collapsed { margin-left: calc(-1 * min(86vw, 320px)); }
+  #btn-menu { width: 40px; height: 40px; z-index: 6; }
+  #info { position: absolute; left: 0; right: 0; bottom: 0; top: auto; width: 100%; min-width: 0; height: 58dvh; margin: 0 !important; border-left: none; border-top: 1px solid var(--line); border-radius: 16px 16px 0 0; transform: translateY(0); transition: transform .25s; box-shadow: 0 -8px 24px rgba(0,0,0,.45); z-index: 7; }
+  #info.closed { transform: translateY(105%); }
+  #info::before { content: ''; display: block; width: 44px; height: 4px; border-radius: 2px; background: var(--line); margin: 8px auto 0; }
+  #info-body { padding: 10px 16px 30px; }
+  .info-title { font-size: 18px; }
+  #phase { transform: scale(.6); transform-origin: top right; right: 6px; top: 6px; }
   #orient { display: none; }
+  #toolbar { left: 6px; right: 6px; bottom: 6px; transform: none; max-width: none; flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; padding: 6px; gap: 6px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  #toolbar::-webkit-scrollbar { display: none; }
+  .tb-btn { padding: 8px 10px; min-height: 38px; flex: none; }
+  .tb-group { flex: none; }
+  .tb-group > span:first-child { font-size: 11px; }
+  .tb-group input[type=range] { width: 84px; }
+  #rpm-val { width: 46px; font-size: 11px; }
+  #quiz { left: 6px; right: 6px; top: 52px; width: auto; max-height: calc(100% - 130px); }
+  .qz-opts button { padding: 10px 12px; }
+  .modal-card { margin: 10px; padding: 18px; }
+  .item { padding: 8px 8px; }
+  .home-wrap { padding: 28px 16px; }
+  .home-head h1 { font-size: 26px; }
 }

@@ -283,7 +283,7 @@ export function buildEngineRoom() {
     P(box(1.2, 0.35, 2.6, mGrey), 'genset', x, Y.MP + 1.85, z0 + 1.6, { label: `${n} – külbütör kapakları` });
     P(cylX(0.3, 0.6, mSteam), 'genset', x, Y.MP + 2.0, z0 + 0.1, { label: `${n} – turboşarj` });
     P(cylZ(0.7, 1.8, mAlt), 'genset', x, Y.MP + 1.0, z0 + 4.0, { label: `${n} – alternatör` });
-    P(tube([[x, Y.MP + 2.3, z0 + 0.1], [x, Y.MP + 3.6, z0 + 0.3], [x + 0.5, 20, -7.5]], 0.15, M('exhG', 0x9b8e86)), 'genset', undefined, undefined, undefined, { level: 2, label: `${n} – egzoz borusu` });
+    P(tube([[x, Y.MP + 2.3, z0 + 0.1], [x, Y.MP + 3.6, z0 + 0.3], [x + 0.5, 20, -7.5]], 0.15, M('exhG', 0x9b8e86)), 'funnel', undefined, undefined, undefined, { level: 2, label: `${n} – egzoz borusu (bacaya)` });
   });
   // ECR
   room('ecr', -14.5, -8, Y.MP, Y.MP + 3.1, 3.5, 10.6, mGlass, { label: 'Makine kontrol odası' });

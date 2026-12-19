@@ -3,6 +3,66 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { QUIZ } from './data/quiz.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const IS_MOBILE = window.matchMedia('(max-width: 900px), (pointer: coarse)').matches;
+
+// ── gerçekçilik yardımcıları ──
+function noiseTexture() {
+  const N = 256, c = document.createElement('canvas'); c.width = c.height = N;
+  const g = c.getContext('2d'), img = g.createImageData(N, N);
+  const rnd = (x, y, s) => { const v = Math.sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453; return v - Math.floor(v); };
+  const smooth = (x, y, f, s) => {
+    const xi = Math.floor(x / f), yi = Math.floor(y / f), tx = (x / f) - xi, ty = (y / f) - yi, w = N / f;
+    const a = rnd(xi % w, yi % w, s), b = rnd((xi + 1) % w, yi % w, s), c2 = rnd(xi % w, (yi + 1) % w, s), d = rnd((xi + 1) % w, (yi + 1) % w, s);
+    const sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty);
+    return a + (b - a) * sx + (c2 - a) * sy + (a - b - c2 + d) * sx * sy;
+  };
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const v = 0.5 * smooth(x, y, 32, 1) + 0.3 * smooth(x, y, 8, 2) + 0.2 * rnd(x, y, 3);
+    const k = (y * N + x) * 4, b = Math.round(150 + v * 90);
+    img.data[k] = img.data[k + 1] = img.data[k + 2] = b; img.data[k + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2);
+  return t;
+}
+function enhanceModel(root, quality) {
+  const geoCache = new Map(), done = new Set();
+  const tex = noiseTexture();
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    const g = o.geometry;
+    if (g.type === 'BoxGeometry') {
+      const { width: w, height: h, depth: d } = g.parameters;
+      const key = `${w.toFixed(4)}|${h.toFixed(4)}|${d.toFixed(4)}`;
+      if (!geoCache.has(key)) {
+        const r = Math.min(Math.min(w, h, d) * 0.18, Math.max(w, h, d) * 0.05);
+        geoCache.set(key, r > 0.0004 ? new RoundedBoxGeometry(w, h, d, 2, r) : g);
+      }
+      o.geometry = geoCache.get(key);
+    }
+    const ms = Array.isArray(o.material) ? o.material : [o.material];
+    for (const m of ms) {
+      if (!m || done.has(m) || !m.isMeshStandardMaterial) continue;
+      done.add(m);
+      if (m.emissiveIntensity > 0 && m.emissive && m.emissive.getHex() !== 0) continue;
+      if (m.metalness < 0.75 && m.opacity > 0.5) {
+        m.bumpMap = tex; m.bumpScale = 0.35;
+        m.roughnessMap = tex; m.roughness = Math.min(1, m.roughness + 0.1);
+        m.needsUpdate = true;
+      } else if (m.metalness >= 0.75) {
+        m.roughness = Math.max(0.12, m.roughness * 0.8);
+      }
+    }
+    o.castShadow = quality === 'high' && !(o.material && o.material.transparent);
+    o.receiveShadow = quality === 'high';
+  });
+}
 
 const esc = (s) => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 const marks = (s) => esc(s).replace(/✔/g, '<span class="mark ok">✔</span>').replace(/(^|[\s(])~(?=[\s\d)]|$)/g, '$1<span class="mark approx">~</span>');
@@ -40,6 +100,7 @@ function shell(cfg) {
         <button id="btn-xray" class="tb-btn toggle" title="Gövdeyi / tekneyi şeffaf yap">👁 Röntgen</button>
         ${cfg.section !== false ? `<button id="btn-section" class="tb-btn toggle" title="Ortadan kes">✂ Kesit</button>` : ''}
         <button id="btn-isolate" class="tb-btn toggle" title="Sadece seçili parçayı göster" disabled>◎ Sadece bu</button>
+        <button id="btn-quality" class="tb-btn" title="Görüntü kalitesi (yüksek: gölge ve ortam kararması)">✨ Yüksek</button>
         <button id="btn-quiz" class="tb-btn" title="Bu sayfanın parçalarıyla kendini sına">📝 Sınav</button>
         <button id="btn-reset" class="tb-btn" title="Kamerayı sıfırla">⟲</button>
       </div>
@@ -72,7 +133,10 @@ export function startViewer(cfg) {
 
   const canvas = document.getElementById('c');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  let quality = localStorage.getItem('ml-quality') || (IS_MOBILE ? 'low' : 'high');
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, IS_MOBILE ? 1.5 : 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.localClippingEnabled = true;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -81,9 +145,10 @@ export function startViewer(cfg) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.add(new THREE.HemisphereLight(0xdde8f0, 0x30363c, 0.6));
-  const sun = new THREE.DirectionalLight(0xffffff, 1.2);
-  sun.position.set(8, 30, 10);
-  scene.add(sun);
+  const sun = new THREE.DirectionalLight(0xffffff, 1.4);
+  scene.add(sun); scene.add(sun.target);
+  sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
+  const fill = new THREE.DirectionalLight(0xbfd6ff, 0.45); fill.position.set(-10, 6, -8); scene.add(fill);
 
   const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 400);
   const HOME = { pos: new THREE.Vector3(...cfg.home.pos), target: new THREE.Vector3(...cfg.home.target) };
@@ -97,6 +162,33 @@ export function startViewer(cfg) {
 
   const model = cfg.build();
   scene.add(model.root);
+  enhanceModel(model.root, quality);
+  // gölge kamerası ve zemin gölgesi: modelin boyutuna göre
+  const bb = new THREE.Box3().setFromObject(model.root), bs = bb.getSize(new THREE.Vector3()), bc = bb.getCenter(new THREE.Vector3());
+  const ext = Math.max(bs.x, bs.y, bs.z);
+  sun.position.set(bc.x + ext * 0.6, bc.y + ext * 1.4, bc.z + ext * 0.8); sun.target.position.copy(bc);
+  Object.assign(sun.shadow.camera, { left: -ext, right: ext, top: ext, bottom: -ext, near: 0.1, far: ext * 4 });
+  sun.shadow.camera.updateProjectionMatrix();
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(ext * 4, ext * 4), new THREE.ShadowMaterial({ opacity: 0.32 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.set(bc.x, bb.min.y - 0.002, bc.z); ground.receiveShadow = true;
+  scene.add(ground);
+  // son işlem: ortam kararması (GTAO)
+  const composer = new EffectComposer(renderer);
+  composer.renderTarget1.samples = 4; composer.renderTarget2.samples = 4;
+  composer.addPass(new RenderPass(scene, camera));
+  const gtao = new GTAOPass(scene, camera, 1, 1);
+  gtao.output = GTAOPass.OUTPUT.Default;
+  gtao.updateGtaoMaterial({ radius: Math.max(0.05, ext * 0.025), distanceExponent: 1.5, thickness: Math.max(0.05, ext * 0.02), scale: 1.2 });
+  composer.addPass(gtao);
+  composer.addPass(new OutputPass());
+  const viewState = { xray: false, section: false };
+  function applyQuality() {
+    sun.castShadow = quality === 'high';
+    ground.visible = quality === 'high';
+    model.root.traverse(o => { if (o.isMesh) { o.receiveShadow = quality === 'high'; o.castShadow = quality === 'high' && !(o.material && o.material.transparent); } });
+    const qb = document.getElementById('btn-quality');
+    if (qb) qb.textContent = quality === 'high' ? '✨ Yüksek' : '⚡ Düşük';
+  }
   if (cfg.filterParts) {
     const used = new Set(model.pickables.map(m => m.userData.part));
     PARTS = Object.fromEntries(Object.entries(cfg.PARTS).filter(([k]) => used.has(k)));
@@ -105,9 +197,19 @@ export function startViewer(cfg) {
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     renderer.setSize(w, h, false);
+    composer.setSize(w, h);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    if (!homeFitted && w > 0 && h > 0) {
+      homeFitted = true;
+      const k = camera.aspect < 1 ? Math.min(2.4, Math.pow(1 / camera.aspect, 0.9)) : 1;
+      const off = HOME.pos.clone().sub(HOME.target).multiplyScalar(k);
+      HOME.pos.copy(HOME.target).add(off);
+      camera.position.copy(HOME.pos);
+      controls.maxDistance = Math.max(controls.maxDistance, HOME.pos.distanceTo(HOME.target) * 1.6);
+    }
   }
+  let homeFitted = false;
   new ResizeObserver(resize).observe(canvas);
 
   // vurgulama
@@ -150,7 +252,7 @@ export function startViewer(cfg) {
         it.className = 'item' + (id === selected ? ' active' : '');
         it.dataset.id = id;
         it.innerHTML = `${esc(PARTS[id].tr)}<small>${esc(PARTS[id].en)}</small>`;
-        it.onclick = () => select(id, true);
+        it.onclick = () => { select(id, true); if (IS_MOBILE) document.getElementById('sidebar').classList.add('collapsed'); };
         items.appendChild(it);
       }
       const vis = el.querySelector('.cat-vis');
@@ -194,6 +296,14 @@ export function startViewer(cfg) {
   }
   document.getElementById('info-close').onclick = () => select(null);
 
+  // mobilde alt kart açıkken görüntüyü ekranın üst kısmına kaydır
+  function sheetOffset(open) {
+    const narrow = window.matchMedia('(max-width: 900px)').matches;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (open && narrow && w && h) camera.setViewOffset(w, h, 0, h * 0.27, w, h);
+    else camera.clearViewOffset();
+    camera.updateProjectionMatrix();
+  }
   // seçim / kamera
   let camAnim = null;
   function flyTo(toP, toT) { camAnim = { t: 0, fromP: camera.position.clone(), fromT: controls.target.clone(), toP, toT }; }
@@ -204,7 +314,9 @@ export function startViewer(cfg) {
     const center = box.getCenter(new THREE.Vector3());
     const size = box.getSize(new THREE.Vector3()).length();
     const dir = camera.position.clone().sub(controls.target).normalize();
-    const dist = THREE.MathUtils.clamp(size * 1.4, 3, cfg.maxFocus || 30);
+    const maxF = cfg.maxFocus || 30;
+    const portrait = camera.aspect < 1 ? Math.min(2.2, Math.pow(1 / camera.aspect, 0.8)) : 1;
+    const dist = THREE.MathUtils.clamp(size * 1.4, Math.min(3, maxF * 0.25), maxF) * portrait;
     flyTo(center.clone().addScaledVector(dir, dist), center);
   }
   const isoBtn = document.getElementById('btn-isolate');
@@ -213,6 +325,7 @@ export function startViewer(cfg) {
     isoBtn.disabled = !id;
     if (!id) { isolate = false; isoBtn.classList.remove('on'); info.classList.add('closed'); }
     else { renderInfo(id); if (focus) focusPart(id); }
+    sheetOffset(!!id);
     tree.querySelectorAll('.item').forEach(el => el.classList.toggle('active', el.dataset.id === id));
     paint();
     cfg.onSelect?.(id);
@@ -245,6 +358,7 @@ export function startViewer(cfg) {
   });
   let lastMove = 0;
   canvas.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
     const now = performance.now();
     if (now - lastMove < 40 || e.buttons) return;
     lastMove = now;
@@ -274,8 +388,10 @@ export function startViewer(cfg) {
   if (angleEl) angleEl.oninput = () => { setPlaying(false); state.theta = +angleEl.value + (cfg.angleOffset?.() || 0); };
   document.getElementById('explode').oninput = (e) => model.setExplode(+e.target.value);
   const toggle = (id, fn) => { const b = document.getElementById(id); if (!b) return; b.onclick = () => { b.classList.toggle('on'); fn(b.classList.contains('on')); paint(); }; };
-  toggle('btn-xray', v => model.setXray(v));
-  toggle('btn-section', v => model.setSection?.(v));
+  toggle('btn-xray', v => { viewState.xray = v; model.setXray(v); });
+  toggle('btn-section', v => { viewState.section = v; model.setSection?.(v); });
+  document.getElementById('btn-quality').onclick = () => { quality = quality === 'high' ? 'low' : 'high'; localStorage.setItem('ml-quality', quality); applyQuality(); };
+  applyQuality();
   isoBtn.onclick = () => { isolate = !isolate; isoBtn.classList.toggle('on', isolate); paint(); };
   document.getElementById('btn-reset').onclick = () => flyTo(HOME.pos.clone(), HOME.target.clone());
 
@@ -382,8 +498,10 @@ export function startViewer(cfg) {
     }
     controls.update();
     if ((tick++ & 3) === 0) cfg.onTick?.(api);
-    renderer.render(scene, camera);
+    if (quality === 'high' && !viewState.xray && !viewState.section) composer.render();
+    else renderer.render(scene, camera);
   }
+  if (IS_MOBILE) document.getElementById('sidebar').classList.add('collapsed');
   buildTree();
   paint();
   resize();
