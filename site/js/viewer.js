@@ -301,8 +301,10 @@ export function startViewer(cfg) {
       let q;
       if (t === 'find') q = { type: t, part: id, q: 'Pembe renkle vurgulanan parça hangisi?' };
       else if (t === 'func') q = { type: t, part: id, q: `Tanım: “${p.ozet}” Bu hangi parça?` };
-      else { const ar = (p.ariza || []).filter(a => a && a !== '—'); if (!ar.length) continue; q = { type: t, part: id, q: `“${ar[Math.floor(Math.random() * ar.length)]}” Bu hangi parçanın tipik arızası / sorunu?` }; }
-      const ds = [...shuffle(ids.filter(x => x !== id && PARTS[x].cat === p.cat)), ...shuffle(ids.filter(x => x !== id && PARTS[x].cat !== p.cat))]
+      let clash = () => false;
+      if (t === 'func') clash = (x) => PARTS[x].ozet === p.ozet;
+      if (t === 'fault') { const ar = (p.ariza || []).filter(a => a && a !== '—'); if (!ar.length) continue; const f = ar[Math.floor(Math.random() * ar.length)]; clash = (x) => (PARTS[x].ariza || []).includes(f); q = { type: t, part: id, q: `“${f}” Bu hangi parçanın tipik arızası / sorunu?` }; }
+      const ds = [...shuffle(ids.filter(x => x !== id && PARTS[x].cat === p.cat)), ...shuffle(ids.filter(x => x !== id && PARTS[x].cat !== p.cat))].filter(x => !clash(x))
         .filter((x, i, arr) => arr.findIndex(y => PARTS[y].tr === PARTS[x].tr) === i && PARTS[x].tr !== p.tr).slice(0, 3);
       if (ds.length < 3) continue;
       q.opts = shuffle([id, ...ds].map(x => ({ t: PARTS[x].tr, ok: x === id })));
