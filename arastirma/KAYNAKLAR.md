@@ -1,0 +1,41 @@
+# Kaynaklar ve Doğrulama Durumu
+
+✔ ile işaretli bilgilerin dayandığı kaynaklar. Kaynakların bir kısmı üretici/klas belgesi (birincil), bir kısmı eğitim siteleri (ikincil). İkincil kaynaklı bilgiler bile **geminizdeki kitaplarla** karşılaştırılmalı.
+
+## 2 zamanlı ana makine
+- MAN B&W ME-C Project Guide – HPS ~300 bar, yedek pompalar, çift cidarlı borular: https://man-es.com/applications/projectguides/2stroke/content/199158260.pdf
+- MAN Marine Engine Programme – G95ME-C10.5 güç/devir, SFOC referans koşulları: https://man-es.com/docs/default-source/document-sync-archive/marine-engine-programme-eng.pdf
+- MAN slide fuel valve (sac volume yok, damla yapmaz): https://www.marinelog.com/legal/environment/man-primeserv-retrofits-20000th-slide-fuel-valve/
+- MAN SL03-418 (fuel valve açılma basıncı testi) – ikincil kopya: https://www.scribd.com/document/461105775/SL03-418-pdf
+- Gömlek aşınması ve kalibrasyon: https://www.marineinsight.com/reasons-for-cylinder-liner-wear-and-ways-to-measure-it/ · https://yadda.icm.edu.pl/baztech/element/bwmeta1.element.baztech-3f80a946-1f44-4ff9-9c96-7300cc429f85/c/Kaminski.pdf
+- Krank sapma ölçümü: https://www.iims.org.uk/engine-crankshaft-deflection-measurement/ · https://www.wartsila.com/encyclopedia/term/crankshaft-deflection-measurement
+- Amonyaklı motor (Everllence, eski adı MAN ES): https://www.everllence.com/marine/products/two-stroke-engines/ammonia-engine · https://www.lloydslist.com/LL1152410/MAN-to-deliver-first-ammonia-dual-fuel-engines-in-early-2026
+- WinGD X-DF / iCER: https://futurefuels.imo.org/wp-content/uploads/2026/05/Low-res-10.-WinGD_Low-pressure-DF-technologies.pdf · https://wingd.com/news-media/news/1-000-engines-and-counting-how-wingd-s-x-df-became-the-benchmark-for-lng-shipping
+
+## Kurallar (SOLAS / IACS / MARPOL)
+- Karter emniyet valfleri (≥200 mm çap / ≥0,6 m³, 115 cm²/m³): https://legislation.gov.uk/uksi/1998/2515/regulation/50?view=plain
+- Hava tüpleri 12/6 start (IACS UR M61): https://www.scribd.com/document/408265806/ur-m61
+- Acil jeneratör 45 saniye: https://www.tc.gc.ca/eng/marinesafety/tp-tp14609-5-machinery-installation-338.htm
+- Dümen 28 saniye (SOLAS II-1/29): https://turkloydu.org/pdf-files/iacs-karar-ve-csr-degisimleri/iacs-es-yorumlari/UI_SC246_Rev1_TR_EN.pdf
+- Acil dümen tatbikatı 3 ay (SOLAS V/26): https://www.nautinst.org/static/095339d6-8534-4630-a725c69f502dd9b5/HE01195-SOLAS-onboard-drill-requirements.pdf
+- 2 servis tankı / 8 saat (SOLAS II-1/26.11, IACS UI SC123): https://www.turkloydu.org/pdf-files/iacs-karar-ve-csr-degisimleri/iacs-es-yorumlari/UI_SC123_Rev4_TR_EN.pdf
+- CO₂ ön alarm ≥20 s, iki kumanda (IACS UI SC132): https://turkloydu.org/pdf-files/iacs-karar-ve-csr-degisimleri/iacs-es-yorumlari/UI_SC132.pdf
+- ECA ve Tier III: https://ww2.eagle.org/en/rules-and-resources/regulatory-updates/emission-control-areas.html · https://dieselnet.com//standards/inter/imo.php · https://www.dnv.com/news/2026/north-east-atlantic-joins-the-expanding-network-of-ecas/
+- Balast D-2 (8 Eylül 2024): https://www.imo.org/en/MediaCentre/PressBriefings/Pages/21-BWM-Amendments-EIF-.aspx
+
+## Yakıt
+- Cat-fines 15 ppm motor girişi / 60 ppm ISO 8217: https://www.exxonmobil.com/en/marine/technicalresource/categories/exxonmobil-fuel-for-thought-hub/cat-fines-challenge
+- Yakıt değiştirme 2 °C/dk: https://maredu.hcg.gr/modules/document/file.php/MAK330/CHANGE%20OVER%20OF%20FUELS/11-MDT%205212208-3%200%20Fuel%20Oil%20Change-over%20Procedure.pdf
+
+## Yat motorları
+- Volvo Penta IPS / D13 IPS Hybrid: https://www.yachtingmagazine.com/gear/volvo-pentas-d13-ips-hybrid/ · https://www.marinelink.com/news/volvo-penta-unveils-new-ips-professional-platform-505261
+- Saildrive diyafram (Volvo 7 yıl, Yanmar 5 yıl): https://www.sailboat-cruising.com/Saildrive-Maintenance-and-Volvo-Penta.html
+- Evinrude üretimin durması (BRP, Mayıs 2020): https://boatingindustry.com/news/2020/05/28/brp-exits-outboard-motor-business/
+- Impeller değişimi: https://www.boatus.com/expert-advice/expert-advice-archive/2013/october/replacing-an-outboards-water-pump
+
+## Henüz teyit edilemeyenler (~ ile işaretli)
+- 2 zamanlı MEP / Pmax / süpürme hava basıncı sayıları (seriye göre değişir; motorun Project Guide'ına bakılmalı)
+- Başlatma havası 30 bar, kontrol havası 7 bar (çok yaygın standart ama motor kitabından teyit edilmeli)
+- FWG'nin kıyıdan çalıştırma mesafesi (bağlayıcı IMO rakamı bulunamadı)
+- Bakım periyotları (tamamı üreticiye göre değişir; PMS – planlı bakım sistemine bakılmalı)
+- Benzinli teknede blower süresi (4 dk, ABD uygulaması)

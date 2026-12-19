@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Motor Laboratuvarı – 2 Zamanlı Ana Makine</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <!-- Sol panel: parça listesi -->
+    <aside id="sidebar">
+      <header class="brand">
+        <div class="brand-title">⚙️ Motor Laboratuvarı</div>
+        <div class="brand-sub">Düşük devirli 2 zamanlı kroshed ana makine</div>
+      </header>
+      <div class="search-wrap">
+        <input id="search" type="search" placeholder="Parça ara… (TR veya EN)" autocomplete="off" />
+      </div>
+      <div id="tree"></div>
+      <footer class="side-foot">
+        <button id="btn-about" class="link-btn">ℹ️ Bu model hakkında</button>
+      </footer>
+    </aside>
+
+    <!-- 3D sahne -->
+    <main id="stage">
+      <canvas id="c"></canvas>
+      <button id="btn-menu" class="icon-btn" title="Parça listesi">☰</button>
+      <div id="tooltip" class="hidden"></div>
+
+      <!-- Faz göstergesi -->
+      <div id="phase">
+        <div class="phase-head">Silindir <span id="ph-cyl">1</span> · Krank açısı <span id="ph-angle">0°</span></div>
+        <canvas id="phase-dial" width="120" height="120"></canvas>
+        <div id="ph-name">—</div>
+        <div class="ph-flags">
+          <span id="ph-ports" class="flag">Portlar</span>
+          <span id="ph-valve" class="flag">Egzoz valfi</span>
+          <span id="ph-inj" class="flag">Enjeksiyon</span>
+        </div>
+        <div class="ph-note">Açılar tipik değerlerdir (~). Silindir seçmek için bir pistona tıkla.</div>
+      </div>
+
+      <!-- Alt araç çubuğu -->
+      <div id="toolbar">
+        <button id="btn-play" class="tb-btn" title="Oynat / Durdur">⏸</button>
+        <label class="tb-group" title="Animasyon devri">
+          <span>Devir</span>
+          <input id="rpm" type="range" min="0" max="90" step="1" value="12" />
+          <span id="rpm-val" class="mono">12 rpm</span>
+        </label>
+        <label class="tb-group" title="Krank açısı (durdurunca elle çevir)">
+          <span>Krank</span>
+          <input id="angle" type="range" min="0" max="359" step="1" value="0" />
+        </label>
+        <label class="tb-group" title="Patlatılmış görünüm">
+          <span>Parçala</span>
+          <input id="explode" type="range" min="0" max="1" step="0.01" value="0" />
+        </label>
+        <button id="btn-xray" class="tb-btn toggle" title="Gövdeyi şeffaf yap">👁 Röntgen</button>
+        <button id="btn-section" class="tb-btn toggle" title="Motoru ortadan kes">✂ Kesit</button>
+        <button id="btn-isolate" class="tb-btn toggle" title="Sadece seçili parçayı göster" disabled>◎ Sadece bu</button>
+        <button id="btn-reset" class="tb-btn" title="Kamerayı sıfırla">⟲</button>
+      </div>
+
+      <div id="orient">
+        <div><b>+X</b> kıç (aft) – turbo, baskı yatağı, şaft</div>
+        <div><b>+Z</b> egzoz tarafı · <b>−Z</b> manevra tarafı</div>
+      </div>
+    </main>
+
+    <!-- Sağ panel: bilgi kartı -->
+    <aside id="info" class="closed">
+      <button id="info-close" class="icon-btn" title="Kapat">✕</button>
+      <div id="info-body"></div>
+    </aside>
+  </div>
+
+  <!-- Hakkında -->
+  <div id="about" class="modal hidden">
+    <div class="modal-card">
+      <button class="icon-btn modal-close" data-close>✕</button>
+      <h2>Bu model hakkında</h2>
+      <p id="about-ornek"></p>
+      <p id="about-not"></p>
+      <h3>Nasıl kullanılır?</h3>
+      <ul>
+        <li><b>Döndür:</b> sol tık + sürükle · <b>Kaydır:</b> sağ tık + sürükle · <b>Yakınlaş:</b> tekerlek</li>
+        <li><b>Parçaya tıkla</b> → sağda bilgi kartı açılır. Aynı türdeki tüm parçalar (ör. 6 piston) vurgulanır.</li>
+        <li><b>Röntgen</b> gövdeyi şeffaf yapar, <b>Kesit</b> motoru ortadan keser: piston, kroshed, biyel çalışırken görünür.</li>
+        <li><b>Parçala</b> kaydırıcısı motoru katman katman ayırır.</li>
+        <li><b>Krank</b> kaydırıcısı: durdurup elle çevirerek portların ve egzoz valfinin ne zaman açıldığını izle.</li>
+      </ul>
+      <h3>Doğrulama işaretleri</h3>
+      <p><span class="mark ok">✔</span> kaynakla teyit edildi · <span class="mark approx">~</span> tipik/yaklaşık değer, motora göre değişir. Kesin değer her zaman geminin kendi kitaplarındadır.</p>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
