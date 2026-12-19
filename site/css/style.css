@@ -99,6 +99,25 @@ button { font: inherit; color: inherit; }
 #levels { display: inline-flex; gap: 4px; }
 #levels select { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 5px 6px; font: inherit; }
 
+/* ── sınav ── */
+#quiz { position: absolute; left: 14px; bottom: 84px; width: 380px; max-width: calc(100% - 28px); max-height: calc(100% - 120px); overflow-y: auto; background: rgba(26,33,40,.97); border: 1px solid #ffb02e; border-radius: 12px; padding: 12px 14px; z-index: 6; box-shadow: 0 6px 24px rgba(0,0,0,.4); }
+.qz-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.qz-head span { color: var(--muted); font-size: 12px; margin-left: auto; }
+.qz-head .icon-btn { width: 28px; height: 28px; }
+.qz-q { font-weight: 600; margin-bottom: 10px; }
+.qz-opts { display: grid; gap: 6px; }
+.qz-opts button { text-align: left; background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; cursor: pointer; }
+.qz-opts button:hover:not(:disabled) { border-color: var(--accent); }
+.qz-opts button.ok { background: #1f5d3a; border-color: var(--ok); }
+.qz-opts button.bad { background: #5d1f1f; border-color: var(--danger); }
+.qz-fb { margin-top: 10px; }
+.fb-ok { color: var(--ok); font-weight: 700; }
+.fb-bad { color: var(--danger); font-weight: 600; }
+.qz-e { color: #cdd6de; font-size: 13px; margin: 6px 0; }
+.qz-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; flex-wrap: wrap; }
+.qz-score { font-size: 34px; font-weight: 800; text-align: center; color: #ffb02e; }
+#btn-quiz.on { background: #6b4a10; border-color: #ffb02e; }
+
 /* ── ana sayfa ── */
 body.home { overflow: auto; background: radial-gradient(ellipse at 50% 0%, #26313b 0%, #12171c 70%); }
 .home-wrap { max-width: 1060px; margin: 0 auto; padding: 48px 24px; }

@@ -1,0 +1,52 @@
+// Özel sınav soruları – yalnızca kaynakla teyit edilmiş (✔) bilgiler ve temel kavramlar.
+// pages: sorunun çıkacağı sayfa anahtarları (viewer cfg.key). a: doğru şık indeksi.
+const YAT = ['yat-dt-2t', 'yat-dt-4t', 'yat-ic-dizel', 'yat-sterndrive', 'yat-saildrive', 'yat-ips', 'yat-jet'];
+const YAT_IC = ['yat-ic-dizel', 'yat-saildrive', 'yat-ips'];
+
+export const QUIZ = [
+  // ─── 2 zamanlı ana makine ───
+  { pages: ['2t'], q: 'Piston kolunu biyele bağlayan ve yanal kuvveti kızaklara aktaran parça hangisidir?', o: ['Kroshed', 'Ana yatak', 'Stuffing box', 'Baskı yatağı'], a: 0, e: 'Kroshed sayesinde piston gömleğe yanal baskı yapmaz ve karter silindirden ayrılabilir.' },
+  { pages: ['2t'], q: 'MAN ME-C motorunda HPS, HCU\'lara hidrolik yağı yaklaşık hangi basınçta verir?', o: ['30 bar', '100 bar', '300 bar', '1000 bar'], a: 2, e: '✔ MAN ME-C Project Guide: yaklaşık 300 bar.' },
+  { pages: ['2t'], q: 'Krank sapma ölçümünde "alt" okuma neden iki ayrı noktadan alınır?', o: ['Saat ısındığı için', 'Biyel, saatin önüne geldiği için', 'Kural gereği iki kez okunur', 'Baskı yatağı engellediği için'], a: 1, e: '✔ Alt ölü noktada biyel dial gauge\'un önüne gelir; iki yanından okunup ortalaması alınır.' },
+  { pages: ['2t'], q: 'Gömlek aşınma hızı için hangisi anormal kabul edilir?', o: ['0,05 mm/1000 saat', '0,1 mm/1000 saat', '0,3 mm/1000 saatin üstü', 'Aşınma hızı önemli değildir'], a: 2, e: '✔ ~0,1 mm/1000 saat normal, >0,3 mm/1000 saat anormal kabul edilir.' },
+  { pages: ['2t', '4t'], q: 'Karter emniyet (patlama) valfleri hangi silindir çapından itibaren zorunludur?', o: ['100 mm', '200 mm', '300 mm', '500 mm'], a: 1, e: '✔ Çap ≥200 mm veya karter hacmi ≥0,6 m³ (SOLAS II-1/27).' },
+  { pages: ['2t', 'er'], q: 'Ters dönebilen bir ana makine için hava tüpleri, doldurmadan kaç ardışık start sağlamalıdır?', o: ['6', '12', '18', '24'], a: 1, e: '✔ IACS UR M61: 12 start (ters dönmeyen motorda 6).' },
+  { pages: ['2t'], q: 'Silindir yağının yüksek BN (baz sayısı) değerli olmasının sebebi nedir?', o: ['Viskoziteyi artırmak', 'Yakıttaki kükürtten oluşan asidi nötrlemek', 'Yağın yanmasını önlemek', 'Rengini korumak'], a: 1, e: 'Yüksek BN, kükürtlü yakıttan oluşan sülfürik asidi nötrler; doz yakıttaki kükürde göre ayarlanır.' },
+  { pages: ['2t'], q: '2 zamanlı kroshed motorda süpürme havası silindire nereden girer?', o: ['Egzoz valfinden', 'Silindir kapağındaki emme valfinden', 'Gömleğin altındaki süpürme portlarından', 'Stuffing box\'tan'], a: 2, e: 'Uniflow süpürme: hava alttaki portlardan girer, egzoz kapaktaki tek egzoz valfinden çıkar.' },
+
+  // ─── 4 zamanlı jeneratör ───
+  { pages: ['4t'], q: 'Sıralı 6 silindirli 4 zamanlı motorlarda yaygın ateşleme sırası hangisidir?', o: ['1-2-3-4-5-6', '1-5-3-6-2-4', '1-6-2-5-3-4', '1-3-5-2-4-6'], a: 1, e: '✔ 1-5-3-6-2-4; ateşleme aralığı 720/6 = 120°.' },
+  { pages: ['4t'], q: '4 zamanlı motorda kam mili, krank miline göre hangi devirde döner?', o: ['Aynı devirde', 'İki katı devirde', 'Yarı devirde', 'Dörtte bir devirde'], a: 2, e: 'Her valf 720°\'de bir açıldığı için kam mili 2:1 oranla yarı devirde döner.' },
+  { pages: ['4t', 'yat-dt-4t', 'yat-ic-dizel'], q: '"Valf bindirmesi" (overlap) ne demektir?', o: ['İki valfin aynı anda kapalı olması', 'ÜÖN civarında emme ve egzoz valflerinin birlikte açık olması', 'Valf boşluğunun sıfır olması', 'Valfin yuvasına iki kez oturması'], a: 1, e: '✔ Turbolu orta devirli motorlarda bindirme 100–140° kadar olabilir; silindir süpürülür ve soğur.' },
+  { pages: ['4t'], q: 'Fırçasız alternatörde ana rotorun alan akımı nereden gelir?', o: ['Fırça ve kolektörden', 'Doğrudan AVR\'den', 'Uyarıcı rotoru ve döner diyotlardan', 'Aküden'], a: 2, e: '✔ AVR → uyarıcı statoru → uyarıcı rotoru (AC) → döner diyotlar (DC) → ana rotor.' },
+  { pages: ['4t', 'er'], q: 'Paralel çalışan jeneratörlerde reaktif yük (kVAr) paylaşımını hangisi ayarlar?', o: ['Regülatör (governor)', 'AVR', 'Ters güç rölesi', 'Senkroskop'], a: 1, e: 'kW paylaşımını regülatör (yakıt), kVAr paylaşımını AVR (uyarma) yapar.' },
+  { pages: ['4t'], q: '720 rpm\'de dönen bir alternatör 60 Hz üretmek için kaç kutuplu olmalıdır?', o: ['4', '6', '10', '12'], a: 2, e: 'f = devir × kutup çifti / 60 → 720 × 5 / 60 = 60 Hz → 10 kutup.' },
+  { pages: ['4t'], q: 'Wärtsilä 20 motorunun silindir çapı kaçtır?', o: ['150 mm', '200 mm', '320 mm', '460 mm'], a: 1, e: '✔ 200 mm çap, 280 mm strok.' },
+
+  // ─── makine dairesi ───
+  { pages: ['er'], q: 'Yağlı su separatöründen (OWS) denize verilen suda yağ en fazla kaç ppm olabilir?', o: ['5 ppm', '15 ppm', '50 ppm', '100 ppm'], a: 1, e: '✔ MARPOL Ek I: 15 ppm; aşılırsa 3 yollu valf suyu sintineye geri döndürür.' },
+  { pages: ['er'], q: 'Acil jeneratör, ana güç kesildikten sonra en fazla kaç saniyede yükü almalıdır?', o: ['10 s', '30 s', '45 s', '120 s'], a: 2, e: '✔ SOLAS: en fazla 45 saniye.' },
+  { pages: ['er'], q: 'Ana dümen, dümeni 35° bir taraftan 30° diğer tarafa en fazla kaç saniyede alabilmelidir?', o: ['14 s', '28 s', '45 s', '60 s'], a: 1, e: '✔ SOLAS II-1/29: en derin draft ve en yüksek ileri hızda ≤28 saniye.' },
+  { pages: ['er'], q: 'SOLAS\'a göre her yakıt tipi için kaç servis tankı ve her biri en az kaç saatlik olmalıdır?', o: ['1 tank, 24 saat', '2 tank, her biri 8 saat', '3 tank, her biri 4 saat', '2 tank, her biri 2 saat'], a: 1, e: '✔ SOLAS II-1/26.11, IACS UI SC123.' },
+  { pages: ['er'], q: 'Makine dairesi CO₂ sisteminde ön alarm, boşaltmadan önce en az kaç saniye çalmalıdır?', o: ['5 s', '10 s', '20 s', '60 s'], a: 2, e: '✔ Tahliyeye yetecek süre, en az 20 saniye (IACS UI SC132).' },
+  { pages: ['er'], q: 'Balast suyu arıtma (BWM D-2) standardına uyum için son tarih neydi?', o: ['1 Ocak 2020', '8 Eylül 2024', '1 Mayıs 2025', '1 Ocak 2030'], a: 1, e: '✔ IMO: 8 Eylül 2024.' },
+  { pages: ['er'], q: 'Motor girişinde yakıttaki cat-fines (Al+Si) için üreticilerin önerdiği üst sınır nedir?', o: ['15 mg/kg', '60 mg/kg', '150 mg/kg', '1000 mg/kg'], a: 0, e: '✔ ≤15 mg/kg; bunker teslimat limiti (ISO 8217) 60 mg/kg, aradaki farkı separatörler kapatır.' },
+  { pages: ['er'], q: 'HFO ↔ MGO yakıt değişiminde pompa girişindeki sıcaklık en fazla hangi hızla değiştirilmelidir?', o: ['0,5 °C/dk', '2 °C/dk', '10 °C/dk', 'Sınır yoktur'], a: 1, e: '✔ MAN prosedürü: en fazla 2 °C/dk; aksi halde pompa piston-silindiri sıkışabilir.' },
+
+  // ─── yat ve tekne ───
+  { pages: ['yat-dt-2t', 'yat-dt-4t', ...YAT_IC], q: 'Kauçuk impellerli su pompası için genel değişim önerisi nedir?', o: ['Her ay', 'Her yıl veya 100 saatte (hangisi önce gelirse)', 'Sadece kırılınca', '10 yılda bir'], a: 1, e: '✔ Genel öneri yıllık / 100 saat; bazı üreticiler daha uzun aralık verir.' },
+  { pages: YAT_IC, q: 'Anti-sifon valfinin (vented loop) görevi nedir?', o: ['Egzoz sesini azaltmak', 'Motor durunca sifonu kırıp deniz suyunun motora dolmasını önlemek', 'Yakıttan hava almak', 'Soğutma suyunu ısıtmak'], a: 1, e: '✔ Sifon geri dolması, hidrolik kilitli motorların başlıca sebeplerinden biridir.' },
+  { pages: ['yat-ic-dizel'], q: 'Geleneksel salmastra (packing gland), şaft dönerken yaklaşık kaç damla sızdırmalıdır?', o: ['Hiç', 'Dakikada 2–3 damla', 'Saniyede 2–3 damla', 'Sürekli akmalı'], a: 1, e: '✔ West Marine / BoatUS: dakikada 2–3 damla; şaft dururken damlamamalı.' },
+  { pages: ['yat-sterndrive'], q: 'Benzinli içten takmalı teknede motoru çalıştırmadan önce sintine fanı (blower) kaç dakika çalıştırılmalıdır?', o: ['30 saniye', '1 dakika', '4 dakika', '15 dakika'], a: 2, e: '✔ 33 CFR 183.610 uyarı etiketi.' },
+  { pages: ['yat-sterndrive'], q: 'Benzinli tekne motorlarında hangisi için geri tepme alev tutucusu zorunlu DEĞİLDİR?', o: ['Sterndrive', 'İçten takma V8', 'Dıştan takma motor', 'Şaftlı benzinli içten takma'], a: 2, e: '✔ 46 CFR 25.35-1: dıştan takmalar hariç.' },
+  { pages: ['yat-sterndrive'], q: 'Kardan körüğü yırtılırsa ne olur?', o: ['Sadece ses yapar', 'Gimbal yatağı ve kardana su girer; tekne su alabilir', 'Pervane hızlanır', 'Yakıt tüketimi düşer'], a: 1, e: '✔ Onarılana kadar tekne kullanılmamalıdır.' },
+  { pages: ['yat-saildrive'], q: 'Volvo Penta saildrive diyafram contası için önerilen değişim aralığı nedir?', o: ['1 yıl', '3 yıl', '7 yıl', 'Hiç değişmez'], a: 2, e: '✔ Volvo Penta 7 yıl, Yanmar 5 yıl.' },
+  { pages: ['yat-ips'], q: 'IPS pod\'larında pervaneler hangi yöne bakar?', o: ['Arkaya (iten)', 'Öne (çeken)', 'Aşağı', 'Yana'], a: 1, e: '✔ Öne bakan, karşı dönüşlü çift pervane; egzoz pod\'un arkasından çıkar.' },
+  { pages: ['yat-dt-4t', 'yat-dt-2t', 'yat-sterndrive'], q: 'Alt ünite dişli yağı süt rengi çıkarsa bu neyi gösterir?', o: ['Yağ yenidir', 'İçeri su girmiştir (genelde pervane mili contası)', 'Yağ fazla ısınmıştır', 'Normaldir'], a: 1, e: '✔ Su girişi; conta değişmeli, yoksa dişliler ve rulmanlar bozulur.' },
+  { pages: ['yat-dt-2t'], q: '2 zamanlı dıştan takmada dil (reed) valflerin görevi nedir?', o: ['Egzozu dışarı vermek', 'Karterdeki vakumla açılıp karışımı kartere almak, sıkışınca kapanmak', 'Yağı süzmek', 'Bujiyi soğutmak'], a: 1, e: '✔ Tek yönlü valflerdir; karter sıkışınca kapanır ve karışım transfer portlarından silindire geçer.' },
+  { pages: ['yat-dt-2t'], q: '2 zamanlı motorda kaç krank turunda bir güç zamanı oluşur?', o: ['Her turda', 'İki turda bir', 'Dört turda bir', 'Yarım turda bir'], a: 0, e: '2 zamanlı: her 360°\'de bir; 4 zamanlı: her 720°\'de bir.' },
+  { pages: ['yat-jet'], q: 'Jet skide geri gitme ve frenleme nasıl yapılır?', o: ['Pompa ters döner', 'Nozul arkasına inen geri kovası suyu öne çevirir', 'Motor ters çalıştırılır', 'Pervane katlanır'], a: 1, e: '✔ Pompa hep aynı yönde döner; geri kovası (Sea-Doo\'da iBR) ile geri ve fren yapılır.' },
+  { pages: ['yat-jet'], q: 'Jet pompasında çarkın arkasındaki sabit stator kanatlarının görevi nedir?', o: ['Suyu soğutmak', 'Çarkın oluşturduğu girdabı düzeltip itiye çevirmek', 'Taşları tutmak', 'Yağ basmak'], a: 1, e: '✔ Tipik olarak 7 kanat; dönme enerjisi geri kazanılır.' },
+  { pages: ['yat-jet'], q: 'Açık devre soğutmalı jet ski tuzlu suda kullanıldıktan sonra ne yapılmalıdır?', o: ['Hiçbir şey', 'Soğutma devresi tatlı suyla yıkanmalı (flushing)', 'Yağı değiştirilmeli', 'Akü sökülmeli'], a: 1, e: '✔ Her tuzlu su kullanımından sonra 2–3 dakika tatlı suyla yıkama.' },
+  { pages: YAT, q: 'Dizel motor ile benzinli motorun temel ateşleme farkı nedir?', o: ['Dizelde buji daha büyüktür', 'Dizelde yakıt sıkıştırma ısısıyla tutuşur, buji yoktur', 'Benzinlide yakıt püskürtülmez', 'Fark yoktur'], a: 1, e: 'Dizelde kızdırma bujisi sadece soğuk çalıştırmaya yardım eder.' },
+];

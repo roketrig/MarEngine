@@ -402,3 +402,97 @@ export function buildIPS() {
   });
   return K.finish();
 }
+
+// ═════════════════════════════════════════════════════════════
+// SU JETİ – JET SKİ (PWC): 3 silindir 4 zamanlı süperşarjlı motor + jet pompası
+// −X pruva, +X kıç
+// ═════════════════════════════════════════════════════════════
+export function buildWaterjet() {
+  const K = kit();
+  const mHull = K.M('pwcHull', 0xe8ecef, { structural: true, double: true, transparent: true, opacity: 0.25, rough: 0.4 });
+  const mDeck = K.M('pwcDeck', 0x1f6fb2, { structural: true, double: true, transparent: true, opacity: 0.3, rough: 0.4 });
+  const mPump = K.M('pump', 0x9aa3ab, { structural: true, double: true, metal: 0.6, rough: 0.35 });
+  const mSteel = K.M('steel', 0xb9c0c7, { metal: 0.85, rough: 0.2 });
+  const mImp = K.M('impSS', 0xd8dde2, { metal: 0.95, rough: 0.15 });
+  const mDark = K.M('dark', 0x2a2f35, { rough: 0.6 });
+  const mHose = K.M('hose', 0x1a1a1a, { rough: 0.9 });
+
+  // gövde (V dip, iskele tarafı + güverte)
+  const L0 = -1.6, L1 = 1.45;
+  for (const s of [-1, 1]) {
+    const b = K.box(L1 - L0, 0.02, 0.48, s < 0 ? mHull : K.M('pwcHullS', 0xe8ecef, { structural: true, double: true, transparent: true, opacity: 0.1 }));
+    b.rotation.x = s * 0.38;
+    K.add(b, 'hull', [0, -0.3, 0], { at: [(L0 + L1) / 2, -0.09, s * 0.22], label: 'V gövde dibi' });
+  }
+  K.add(K.box(L1 - L0, 0.34, 0.02, mHull), 'hull', [0, 0, -0.3], { at: [(L0 + L1) / 2, 0.16, -0.48], label: 'İskele bordası' });
+  K.add(K.box(0.02, 0.4, 0.96, mHull), 'hull', [0.3, 0, 0], { at: [L1, 0.12, 0], label: 'Kıç (ayna)' });
+  K.add(K.box(1.1, 0.12, 0.34, mDeck), 'hull', [0, 0.4, 0], { at: [0.25, 0.42, 0], label: 'Sele (oturak)' });
+  K.add(K.box(1.0, 0.03, 0.9, mDeck), 'hull', [0, 0.35, 0], { at: [-0.95, 0.33, 0], label: 'Ön güverte (kaput)' });
+
+  // motor (krank boyuna, volan / kaplin kıça doğru)
+  const core = engineCore(K, { n: 3, bore: 0.1, stroke: 0.069, pitch: 0.12, four: true, diesel: false, phases: [0, 240, 480], colors: { block: 0x444a50, head: 0x5a6168, cover: 0x2a2a2a, sump: 0x3a3f44 } });
+  core.g.position.set(-0.25, 0.06, 0);
+  const ex = (x) => x - 0.25;
+  K.add(K.cylX(0.07, 0.12, K.M('sc', 0x9aa3ab, { metal: 0.7 })), 'supercharger', [0, 0.3, -0.2], { at: [ex(-0.25), 0.36, -0.12], label: 'Süperşarj' });
+  K.add(K.box(0.2, 0.08, 0.12, K.M('ic', 0x4c9a74)), 'supercharger', [0, 0.35, 0], { at: [ex(0.0), 0.44, -0.08], label: 'Intercooler' });
+  K.add(K.tube([[ex(-0.18), 0.36, -0.12], [ex(-0.12), 0.43, -0.1], [ex(-0.1), 0.44, -0.08]], 0.025, K.M('ic', 0x4c9a74)), 'supercharger', [0, 0.3, -0.1], { label: 'Basınçlı hava hattı' });
+  K.add(K.cylZ(0.03, 0.05, K.M('tb', 0x9aa3ab, { metal: 0.6 })), 'throttle', [0, 0.3, -0.25], { at: [ex(-0.3), 0.3, -0.16] });
+  K.add(K.cylZ(0.035, 0.07, K.M('oil', 0xd6b300)), 'oil-filter', [0, 0, 0.3], { at: [ex(0.05), 0.0, 0.12] });
+  // egzoz (su soğutmalı) → susturucu → kıç
+  K.add(K.tube([[ex(0.05), 0.26, 0.1], [ex(0.25), 0.26, 0.2], [0.45, 0.25, 0.28], [0.75, 0.25, 0.3]], 0.035, K.M('exhP', 0x8a8f94, { metal: 0.5 })), 'exh-manifold', [0.2, 0.2, 0.3], { label: 'Su soğutmalı egzoz' });
+  K.add(K.cylX(0.07, 0.25, K.M('muff', 0x303438)), 'waterlock', [0.3, 0.1, 0.3], { at: [0.9, 0.25, 0.3], label: 'Egzoz susturucusu / su kutusu' });
+  K.add(K.tube([[1.02, 0.25, 0.3], [1.25, 0.24, 0.33], [L1, 0.22, 0.33]], 0.03, mHose), 'exhaust-thru', [0.3, 0, 0.3], { label: 'Egzoz çıkışı (kıçtan)' });
+
+  // tahrik mili ve pompa
+  const SX0 = core.fx + ex(0) + 0.05, PY = 0.0;
+  K.add(K.cylX(0.05, 0.04, K.M('cplg', 0x6d7680, { metal: 0.7 })), 'jet-shaft', [0.3, 0, 0], { at: [SX0, 0.06, 0], label: 'Motor kaplini' });
+  const shaftLen = 1.05 - SX0;
+  const sh = K.add(K.cylX(0.016, shaftLen, mSteel, 12), 'jet-shaft', [0.4, -0.1, 0.25], { at: [SX0 + shaftLen / 2, 0.03, 0], anim: true });
+  K.add(K.cylX(0.035, 0.05, K.M('pto', 0x303438)), 'jet-shaft', [0.4, -0.1, 0.25], { at: [0.75, 0.03, 0], label: 'PTO yatağı ve gövde contası' });
+  // emiş kanalı ve ızgara
+  K.add(K.tube([[0.72, -0.16, 0], [0.92, -0.1, 0], [1.05, PY, 0]], 0.085, K.M('duct', 0x8a929a, { structural: true, double: true, transparent: true, opacity: 0.35 })), 'jet-intake', [0, -0.4, 0], { label: 'Emiş kanalı' });
+  for (let k = 0; k < 6; k++) K.add(K.box(0.012, 0.012, 0.16, mDark), 'jet-intake', [0, -0.5, 0], { at: [0.66 + k * 0.045, -0.175, 0], label: 'Emiş ızgarası' });
+  // pompa gövdesi, aşınma halkası, çark, stator, nozul
+  K.add(K.ringX(0.085, 0.1, 0.12, mPump), 'wear-ring', [0.5, -0.3, 0], { at: [1.12, PY, 0] });
+  const imp = new THREE.Group();
+  imp.add(K.cylX(0.03, 0.1, mImp));
+  for (let k = 0; k < 3; k++) { const h = new THREE.Group(); h.rotation.x = k * Math.PI * 2 / 3; const b = K.box(0.07, 0.055, 0.008, mImp); b.position.y = 0.055; b.rotation.y = 0.7; h.add(b); imp.add(h); }
+  const impIt = K.add(imp, 'jet-impeller', [0.9, -0.3, 0], { at: [1.12, PY, 0], anim: true });
+  K.add(K.cylX(0.1, 0.1, mPump, 24), 'jet-stator', [1.2, -0.3, 0], { at: [1.23, PY, 0], label: 'Stator gövdesi' });
+  for (let k = 0; k < 7; k++) { const h = new THREE.Group(); h.rotation.x = k * Math.PI * 2 / 7; const v = K.box(0.08, 0.06, 0.006, K.M('statorV', 0x6d7680, { metal: 0.6 })); v.position.y = 0.06; v.rotation.y = 0.25; h.add(v); K.add(h, 'jet-stator', [1.2, -0.3, 0], { at: [1.23, PY, 0], label: 'Stator kanadı (7 adet)' }); }
+  const nz = K.cone(0.1, 0.062, 0.14, mPump, 24); nz.geometry.rotateZ(-Math.PI / 2);
+  K.add(nz, 'jet-nozzle', [1.5, -0.3, 0], { at: [1.35, PY, 0], label: 'Nozul (venturi)' });
+  const steer = new THREE.Group();
+  const sn = K.cone(0.064, 0.05, 0.09, K.M('steerN', 0x5a6168, { metal: 0.6 }), 20); sn.geometry.rotateZ(-Math.PI / 2); sn.position.x = 0.045; steer.add(sn);
+  const steerIt = K.add(steer, 'jet-nozzle', [1.7, -0.3, 0], { at: [1.42, PY, 0], anim: true, label: 'Dümen nozulu' });
+  const bucket = K.box(0.03, 0.18, 0.2, K.M('bucket', 0x2a2a2a)); bucket.position.set(0.14, -0.04, 0);
+  const bg = new THREE.Group(); bg.add(bucket);
+  const bucketIt = K.add(bg, 'reverse-bucket', [1.9, 0.1, 0], { at: [1.42, PY + 0.1, 0], anim: true });
+  K.add(K.box(0.5, 0.012, 0.28, K.M('ride', 0xb9c0c7, { metal: 0.7 })), 'ride-plate', [0.5, -0.6, 0], { at: [1.15, -0.11, 0] });
+  // jet akışı (görsel)
+  const jet = K.cone(0.045, 0.09, 0.5, K.M('jetW', 0x8fd0ff, { transparent: true, opacity: 0.35 }), 16); jet.geometry.rotateZ(-Math.PI / 2);
+  jet.position.set(1.78, PY, 0); jet.userData.noPick = true; K.root.add(jet);
+
+  // soğutma: gövde altı eşanjör + hortumlar + yıkama bağlantısı
+  K.add(K.box(0.6, 0.01, 0.2, K.M('clcs', 0x3c7fd0, { metal: 0.6 })), 'pwc-cooling', [0, -0.5, 0], { at: [-0.05, -0.2, -0.16], rot: [-0.38, 0, 0], label: 'Gövde altı soğutma eşanjörü (kapalı devre)' });
+  K.add(K.tube([[ex(-0.3), 0.15, 0.14], [-0.4, -0.05, 0.1], [-0.2, -0.14, -0.1]], 0.012, K.M('cool', 0x3c7fd0)), 'pwc-cooling', [0, -0.2, 0], { label: 'Soğutma hortumu' });
+  K.add(K.tube([[0.25, -0.14, -0.12], [0.3, 0.05, 0.05], [ex(0.2), 0.2, 0.1]], 0.012, K.M('cool', 0x3c7fd0)), 'pwc-cooling', [0, -0.2, 0], { label: 'Soğutma dönüş hortumu' });
+  K.add(K.cylX(0.02, 0.05, K.M('flush', 0xe0b020)), 'flush-port', [0.3, 0, 0], { at: [L1 - 0.02, 0.28, -0.3] });
+  // yakıt, akü, gidon
+  K.add(K.box(0.4, 0.2, 0.36, K.M('tankP', 0x8a8f94, { structural: true })), 'fuel-line', [0, 0.2, 0], { at: [-1.0, 0.12, 0], label: 'Yakıt tankı' });
+  K.add(K.box(0.17, 0.15, 0.12, K.M('bat', 0x222222)), 'battery', [0, 0.25, 0], { at: [-0.55, 0.05, 0.2] });
+  K.add(K.cyl(0.025, 0.4, mDark), 'pwc-steering', [0, 0.35, 0], { at: [-0.55, 0.55, 0], rot: [0, 0, 0.35], label: 'Gidon kolonu' });
+  K.add(K.cylZ(0.015, 0.6, mDark), 'pwc-steering', [0, 0.35, 0], { at: [-0.62, 0.74, 0], label: 'Gidon' });
+  K.add(K.box(0.04, 0.03, 0.06, K.M('trig', 0xd04545)), 'pwc-steering', [0, 0.35, 0], { at: [-0.6, 0.72, 0.26], label: 'Gaz tetiği' });
+  K.add(K.tube([[-0.58, 0.55, 0.0], [-0.2, 0.25, -0.3], [0.8, 0.2, -0.3], [1.4, 0.06, -0.08]], 0.005, mDark), 'pwc-steering', [0, 0.2, 0], { label: 'Direksiyon kablosu (dümen nozuluna)' });
+  K.add(K.cylX(0.012, 0.03, K.M('kill', 0xd04545)), 'kill-switch', [0, 0.35, 0], { at: [-0.64, 0.7, -0.1], label: 'Acil stop klipsi' });
+
+  K.updaters.push((theta, dt) => {
+    sh.obj.rotation.x = theta * DEG; K.place(sh, SX0 + shaftLen / 2, 0.03, 0);
+    impIt.obj.rotation.x = theta * DEG; K.place(impIt, 1.12, PY, 0);
+    steerIt.obj.rotation.y = Math.sin(theta * DEG * 0.25) * 0.35; K.place(steerIt, 1.42, PY, 0);
+    K.place(bucketIt, 1.42, PY + 0.1, 0);
+    jet.scale.set(1, 0.95 + 0.05 * Math.sin(theta * 0.3), 0.95 + 0.05 * Math.sin(theta * 0.3));
+  });
+  return K.finish();
+}

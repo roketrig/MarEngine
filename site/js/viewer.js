@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { QUIZ } from './data/quiz.js';
 
 const esc = (s) => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 const marks = (s) => esc(s).replace(/✔/g, '<span class="mark ok">✔</span>').replace(/(^|[\s(])~(?=[\s\d)]|$)/g, '$1<span class="mark approx">~</span>');
@@ -27,6 +28,7 @@ function shell(cfg) {
       <div id="tooltip" class="hidden"></div>
       <div id="orient">${cfg.orient || ''}</div>
       <div id="extra-panel"></div>
+      <div id="quiz" class="hidden"></div>
       <div id="toolbar">
         <button id="btn-play" class="tb-btn" title="Oynat / Durdur">⏸</button>
         <label class="tb-group" title="${esc(cfg.rpmTitle || 'Animasyon devri')}">
@@ -38,6 +40,7 @@ function shell(cfg) {
         <button id="btn-xray" class="tb-btn toggle" title="Gövdeyi / tekneyi şeffaf yap">👁 Röntgen</button>
         ${cfg.section !== false ? `<button id="btn-section" class="tb-btn toggle" title="Ortadan kes">✂ Kesit</button>` : ''}
         <button id="btn-isolate" class="tb-btn toggle" title="Sadece seçili parçayı göster" disabled>◎ Sadece bu</button>
+        <button id="btn-quiz" class="tb-btn" title="Bu sayfanın parçalarıyla kendini sına">📝 Sınav</button>
         <button id="btn-reset" class="tb-btn" title="Kamerayı sıfırla">⟲</button>
       </div>
     </main>
@@ -115,14 +118,16 @@ export function startViewer(cfg) {
     m.userData.origMat = m.material;
     (meshesByPart[m.userData.part] ||= []).push(m);
   }
-  let selected = null, hovered = null, isolate = false;
+  let selected = null, hovered = null, isolate = false, quizPart = null;
+  const quizMat = new THREE.MeshStandardMaterial({ color: 0xff3df2, emissive: 0xc0109f, emissiveIntensity: 1.0, metalness: 0.2, roughness: 0.4 });
+  const Q = { on: false, list: [], i: 0, score: 0, lock: false };
   const catVisible = {};
   const api = { extraVisible: () => true };
 
   function paint() {
     for (const m of model.pickables) {
       const p = m.userData.part;
-      m.material = p === selected ? hlMat : p === hovered ? hoverMat : m.userData.origMat;
+      m.material = p === quizPart ? quizMat : p === selected ? hlMat : p === hovered ? hoverMat : m.userData.origMat;
       m.visible = catVisible[PARTS[p]?.cat] !== false && (!isolate || !selected || p === selected) && api.extraVisible(m);
     }
     model.afterPaint?.();
@@ -234,6 +239,7 @@ export function startViewer(cfg) {
   canvas.addEventListener('pointerdown', (e) => { downPos = [e.clientX, e.clientY]; });
   canvas.addEventListener('pointerup', (e) => {
     if (!downPos || Math.hypot(e.clientX - downPos[0], e.clientY - downPos[1]) > 5) return;
+    if (Q.lock) return;
     const o = pick(e);
     if (o) { cfg.onPickMesh?.(o); select(o.userData.part); } else select(null);
   });
@@ -250,7 +256,7 @@ export function startViewer(cfg) {
       tooltip.style.left = (e.clientX - r.left) + 'px';
       tooltip.style.top = (e.clientY - r.top) + 'px';
       const extra = o.userData.label ? ` · ${o.userData.label}` : o.userData.cyl !== undefined ? ` · Silindir ${o.userData.cyl + 1}` : '';
-      tooltip.innerHTML = `${esc(PARTS[p]?.tr ?? p)}${esc(extra)}<br><small>${esc(PARTS[p]?.en ?? '')}</small>`;
+      tooltip.innerHTML = Q.lock ? '? (sınav sürüyor)' : `${esc(PARTS[p]?.tr ?? p)}${esc(extra)}<br><small>${esc(PARTS[p]?.en ?? '')}</small>`;
       tooltip.classList.remove('hidden');
       canvas.style.cursor = 'pointer';
     } else { tooltip.classList.add('hidden'); canvas.style.cursor = 'default'; }
@@ -279,7 +285,83 @@ export function startViewer(cfg) {
   const seenKey = 'ml-seen-' + (cfg.key || 'x');
   if (!localStorage.getItem(seenKey)) { about.classList.remove('hidden'); localStorage.setItem(seenKey, '1'); }
 
-  Object.assign(api, { select, paint, flyTo, state, angleEl, model, camera, controls, THREE });
+  // ───────── SINAV ─────────
+  const quizEl = document.getElementById('quiz');
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const bestKey = 'quiz-best-' + (cfg.key || 'x');
+  function genQuiz() {
+    const ids = Object.keys(PARTS).filter(id => id !== 'hull' && (meshesByPart[id] || []).some(m => api.extraVisible(m)));
+    const custom = shuffle(QUIZ.filter(q => q.pages.includes(cfg.key))).slice(0, 4)
+      .map(q => ({ type: 'custom', q: q.q, opts: shuffle(q.o.map((t, i) => ({ t, ok: i === q.a }))), e: q.e }));
+    const gen = [], used = new Set(), types = ['find', 'func', 'fault'];
+    for (let k = 0; gen.length < 10 - custom.length && k < 200; k++) {
+      const t = types[k % 3], id = ids[Math.floor(Math.random() * ids.length)];
+      if (!id || used.has(id)) continue;
+      const p = PARTS[id];
+      let q;
+      if (t === 'find') q = { type: t, part: id, q: 'Pembe renkle vurgulanan parça hangisi?' };
+      else if (t === 'func') q = { type: t, part: id, q: `Tanım: “${p.ozet}” Bu hangi parça?` };
+      else { const ar = (p.ariza || []).filter(a => a && a !== '—'); if (!ar.length) continue; q = { type: t, part: id, q: `“${ar[Math.floor(Math.random() * ar.length)]}” Bu hangi parçanın tipik arızası / sorunu?` }; }
+      const ds = [...shuffle(ids.filter(x => x !== id && PARTS[x].cat === p.cat)), ...shuffle(ids.filter(x => x !== id && PARTS[x].cat !== p.cat))]
+        .filter((x, i, arr) => arr.findIndex(y => PARTS[y].tr === PARTS[x].tr) === i && PARTS[x].tr !== p.tr).slice(0, 3);
+      if (ds.length < 3) continue;
+      q.opts = shuffle([id, ...ds].map(x => ({ t: PARTS[x].tr, ok: x === id })));
+      q.e = p.ozet;
+      used.add(id); gen.push(q);
+    }
+    return shuffle([...custom, ...gen]);
+  }
+  function quizStart() {
+    Q.on = true; Q.list = genQuiz(); Q.i = 0; Q.score = 0;
+    quizEl.classList.remove('hidden'); document.getElementById('btn-quiz').classList.add('on');
+    renderQ();
+  }
+  function quizClose() {
+    Q.on = false; Q.lock = false; quizPart = null;
+    quizEl.classList.add('hidden'); document.getElementById('btn-quiz').classList.remove('on'); paint();
+  }
+  function renderQ() {
+    const q = Q.list[Q.i];
+    quizPart = q.type === 'find' ? q.part : null;
+    Q.lock = true;
+    if (q.type === 'find') { select(null); focusPart(q.part); }
+    paint();
+    quizEl.innerHTML = `<div class="qz-head"><b>📝 Sınav</b><span>Soru ${Q.i + 1}/${Q.list.length} · Puan ${Q.score}</span><button class="icon-btn qz-x" title="Kapat">✕</button></div>
+      <div class="qz-q">${marks(q.q)}</div>
+      <div class="qz-opts">${q.opts.map((o, i) => `<button data-i="${i}">${esc(o.t)}</button>`).join('')}</div><div class="qz-fb"></div>`;
+    quizEl.querySelector('.qz-x').onclick = quizClose;
+    quizEl.querySelectorAll('.qz-opts button').forEach(b => b.onclick = () => answer(+b.dataset.i));
+  }
+  function answer(i) {
+    const q = Q.list[Q.i];
+    if (!Q.lock) return;
+    Q.lock = false;
+    const ok = q.opts[i].ok;
+    if (ok) Q.score++;
+    quizEl.querySelectorAll('.qz-opts button').forEach((b, k) => { b.disabled = true; if (q.opts[k].ok) b.classList.add('ok'); else if (k === i) b.classList.add('bad'); });
+    const right = q.opts.find(o => o.ok).t;
+    quizEl.querySelector('.qz-fb').innerHTML = `<div class="${ok ? 'fb-ok' : 'fb-bad'}">${ok ? '✔ Doğru!' : '✘ Yanlış. Doğrusu: <b>' + esc(right) + '</b>'}</div>
+      ${q.e ? `<div class="qz-e">${marks(q.e)}</div>` : ''}
+      <div class="qz-actions">${q.part ? '<button class="tb-btn qz-card">Parça kartını aç</button>' : ''}<button class="tb-btn qz-next">${Q.i + 1 < Q.list.length ? 'Sonraki →' : 'Sonucu gör'}</button></div>`;
+    quizEl.querySelector('.qz-head span').textContent = `Soru ${Q.i + 1}/${Q.list.length} · Puan ${Q.score}`;
+    const card = quizEl.querySelector('.qz-card'); if (card) card.onclick = () => { quizPart = null; select(q.part, true); };
+    quizEl.querySelector('.qz-next').onclick = () => { Q.i++; if (Q.i < Q.list.length) renderQ(); else quizEnd(); };
+  }
+  function quizEnd() {
+    quizPart = null; Q.lock = false; paint();
+    const best = Math.max(+(localStorage.getItem(bestKey) || 0), Q.score);
+    localStorage.setItem(bestKey, best);
+    const pct = Math.round(100 * Q.score / Q.list.length);
+    const msg = pct >= 90 ? 'Harika! Bu sayfayı çok iyi biliyorsun.' : pct >= 60 ? 'İyi gidiyor. Yanlış yaptığın parçaların kartlarına tekrar bak.' : 'Parçaları tek tek tıklayıp kartları okuduktan sonra tekrar dene.';
+    quizEl.innerHTML = `<div class="qz-head"><b>📝 Sınav bitti</b><span></span><button class="icon-btn qz-x">✕</button></div>
+      <div class="qz-score">${Q.score} / ${Q.list.length}</div><div class="qz-e">${msg}<br>Bu sayfadaki en iyi puanın: <b>${best}</b></div>
+      <div class="qz-actions"><button class="tb-btn qz-again">Yeniden başla (yeni sorular)</button></div>`;
+    quizEl.querySelector('.qz-x').onclick = quizClose;
+    quizEl.querySelector('.qz-again').onclick = quizStart;
+  }
+  document.getElementById('btn-quiz').onclick = () => (Q.on ? quizClose() : quizStart());
+
+  Object.assign(api, { select, paint, flyTo, state, angleEl, model, camera, controls, THREE, quizStart });
   cfg.setup?.(api);
 
   const clock = new THREE.Clock();

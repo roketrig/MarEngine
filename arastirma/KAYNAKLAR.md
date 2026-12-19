@@ -20,6 +20,12 @@
 - MAN piston/biyel çekme (L28/32H eğitim dokümanı): https://maredu.hcg.gr/modules/document/file.php/MAK330/4%20STROKE%20DIESEL%20GENERATORS/606%20L28%2032H%20Piston%2C%20Connecting%20Rod%20and%20Cylinder%20Liner.pdf
 - Fırçasız uyarma sistemi (ABB teknik notu): https://library.e.abb.com/public/88e7bd5b00ad28ebc125798f00466ce7/Technical%20note%20Excitation%20and%20regulation%20systems_HV%20Gens_low%20res.pdf
 
+## Su jeti / jet ski
+- Jet pompası parçaları (ızgara, çark, aşınma halkası, 7 kanatlı stator, nozul, geri kovası) – patentler: https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/5713769 · https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/8070538 · https://jetdrift.com/jet-ski-pump
+- Rotax 1630 ACE (3 silindir, süperşarj + intercooler, 300 hp), CLCS, iBR: https://www.rotax.com/files/userdata/content/powertrains/powertrains/Specifications%20Sheet%20Rotax%201630%20ACE.pdf · https://sea-doo.brp.com/content/dam/seadoo/Global/MY2020/Documents/Specs/English/BRP_Sea-Doo_MY20_RXT-X%20300_US.pdf
+- HamiltonJet su jeti prensibi: https://hamiltonmarine.co.nz/hamiltonjet_waterjet/how_a_waterjet_works.html
+- Jet ski yıkama (flushing) ve kışlama: https://www.discoverboating.com/ownership/maintenance/how-to-flush-a-jet-ski-waverunner-pwc · https://sbt.com/blogs/technical/a-complete-guide-to-jet-ski-cooling-systems · https://www.jdpower.com/boats/shopping-guides/how-to-winterize-a-jet-ski
+
 ## Kurallar (SOLAS / IACS / MARPOL)
 - Karter emniyet valfleri (≥200 mm çap / ≥0,6 m³, 115 cm²/m³): https://legislation.gov.uk/uksi/1998/2515/regulation/50?view=plain
 - Hava tüpleri 12/6 start (IACS UR M61): https://www.scribd.com/document/408265806/ur-m61

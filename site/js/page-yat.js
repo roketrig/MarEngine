@@ -1,6 +1,6 @@
 // Yat / tekne motoru sayfaları – <body data-model="..."> ile seçilir
 import { startViewer } from './viewer.js';
-import { buildOutboard, buildInboardDiesel, buildSterndrive, buildSaildrive, buildIPS } from './yatmodels.js';
+import { buildOutboard, buildInboardDiesel, buildSterndrive, buildSaildrive, buildIPS, buildWaterjet } from './yatmodels.js';
 import { PARTS, CATEGORIES } from './data/parts-yat.js';
 
 const NOT = 'Eğitim amaçlı şematik bir modeldir; ölçüler ve parça yerleri gerçeğe yakındır ama birebir değildir. Kesin değerler her zaman o motorun kullanım ve servis kitabındadır.';
@@ -41,6 +41,12 @@ const PAGES = {
     INFO: { ad: 'Pod tahrik (IPS tipi)', ornek: 'Model: 6 silindirli turbo deniz dizeli, ara mil, gövde altına monte edilen dönebilen pod, öne bakan çift karşı dönüşlü pervaneler, pod arkasından egzoz, joystick. Motor-pod yerleşimi şematiktir (~).', not: NOT },
     build: () => buildIPS(), cycle: 720, home: { pos: [2.2, 1.4, 3.2], target: [0.5, -0.2, 0] },
     help: ['Pervanelerin öne baktığına ve egzozun pod\'un arkasından çıktığına dikkat et.'],
+  },
+  jet: {
+    subtitle: 'Su jeti – jet ski (PWC)',
+    INFO: { ad: 'Su jeti tahrik – jet ski (PWC)', ornek: 'Model: 3 silindirli, 4 zamanlı, süperşarjlı motor (Rotax 1630 ACE tipine benzer) ve jet pompası: emiş ızgarası, pervane çarkı, aşınma halkası, 7 kanatlı stator, nozul, dümen nozulu, geri kovası. Kapalı devre soğutma. Büyük teknelerdeki su jetleri (ör. HamiltonJet) aynı prensiple çalışır.', not: NOT },
+    build: () => buildWaterjet(), cycle: 720, home: { pos: [0.4, 1.5, 3.3], target: [0.1, 0.05, 0] },
+    help: ['Pompa hep aynı yönde döner: geri gitme ve fren geri kovasıyla yapılır.', 'Dümen nozulu gidonla döner; gaz kesilince dümen etkisi de azalır.'],
   },
 };
 
