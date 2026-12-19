@@ -12,6 +12,14 @@
 - Amonyaklı motor (Everllence, eski adı MAN ES): https://www.everllence.com/marine/products/two-stroke-engines/ammonia-engine · https://www.lloydslist.com/LL1152410/MAN-to-deliver-first-ammonia-dual-fuel-engines-in-early-2026
 - WinGD X-DF / iCER: https://futurefuels.imo.org/wp-content/uploads/2026/05/Low-res-10.-WinGD_Low-pressure-DF-technologies.pdf · https://wingd.com/news-media/news/1-000-engines-and-counting-how-wingd-s-x-df-became-the-benchmark-for-lng-shipping
 
+## 4 zamanlı jeneratör
+- Wärtsilä 20 (200 mm çap, 280 mm strok, 900/1000/1200 rpm): https://wartsila.com/docs/default-source/product-files/engines/wartsila-20-brochure.pdf
+- MAN L23/30H GenSet: https://man-es.com/marine/products/L23-30Hmk3
+- Ateşleme sırası 1-5-3-6-2-4, 120° aralık: https://en.wikipedia.org/wiki/Firing_order · https://en.wikipedia.org/wiki/Straight-six_engine
+- Orta devirli motorlarda büyük valf bindirmesi (100–140°): https://library.imarest.org/record/8532/files/v33b2p15a.pdf
+- MAN piston/biyel çekme (L28/32H eğitim dokümanı): https://maredu.hcg.gr/modules/document/file.php/MAK330/4%20STROKE%20DIESEL%20GENERATORS/606%20L28%2032H%20Piston%2C%20Connecting%20Rod%20and%20Cylinder%20Liner.pdf
+- Fırçasız uyarma sistemi (ABB teknik notu): https://library.e.abb.com/public/88e7bd5b00ad28ebc125798f00466ce7/Technical%20note%20Excitation%20and%20regulation%20systems_HV%20Gens_low%20res.pdf
+
 ## Kurallar (SOLAS / IACS / MARPOL)
 - Karter emniyet valfleri (≥200 mm çap / ≥0,6 m³, 115 cm²/m³): https://legislation.gov.uk/uksi/1998/2515/regulation/50?view=plain
 - Hava tüpleri 12/6 start (IACS UR M61): https://www.scribd.com/document/408265806/ur-m61

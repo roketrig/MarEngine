@@ -6,6 +6,7 @@ Makine zabiti / makineci eğitimi için hazırlanmış, tarayıcıda çalışan 
 - `site/` – 3D site (Three.js, kodla çizilmiş şematik modeller)
   - `index.html` – ana sayfa
   - `makine-dairesi.html` – makine dairesi genel yerleşimi (katlar, ~55 sistem/cihaz, kat filtresi, katları ayırma)
+  - `jenerator.html` – 4 zamanlı dizel jeneratör seti (6 silindir sıralı + fırçasız alternatör, valf mekanizması, 720° çevrim göstergesi)
   - `ana-makine.html` – 2 zamanlı kroshed ana makine (MAN B&W S60ME-C tipine benzer, 6 silindir, çalışan mekanizma, kesit, faz göstergesi)
   - `js/viewer.js` ortak görüntüleyici · `js/data/` parça bilgi verileri
 - `arastirma/` – içerik kaynağı: araştırma notları ve kaynak listesi (`KAYNAKLAR.md`)

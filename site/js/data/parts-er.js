@@ -51,6 +51,7 @@ export const PARTS = {
   genset: {
     tr: 'Dizel jeneratörler (yardımcı makineler)', en: 'Diesel generators (auxiliary engines)', cat: 'elektrik',
     ozet: 'Gemi elektriğini üreten 4 zamanlı dizel motor + alternatör setleri (genelde 3 adet).',
+    link: { href: 'jenerator.html', text: '3D jeneratör modelini aç (tüm parçalar)' },
     gorev: 'Tüm pompaları, fanları, kompresörleri, aydınlatmayı, navigasyonu ve kargo ekipmanlarını besleyen elektriği üretir. Denizde genelde 1–2 tanesi çalışır, biri hazırda bekler.',
     konum: 'Bu modelde orta platformda, manevra (iskele) tarafında yan yana.',
     malzeme: 'Orta devirli 4 zamanlı dizel (720–900 rpm ~, 60 Hz) + fırçasız senkron alternatör, ortak şase (base frame), esnek takozlar.',

@@ -29,10 +29,10 @@ function shell(cfg) {
       <div id="extra-panel"></div>
       <div id="toolbar">
         <button id="btn-play" class="tb-btn" title="Oynat / Durdur">⏸</button>
-        <label class="tb-group" title="Animasyon devri (ana makine)">
+        <label class="tb-group" title="${esc(cfg.rpmTitle || 'Animasyon devri')}">
           <span>Devir</span><input id="rpm" type="range" min="0" max="90" step="1" value="${cfg.rpm ?? 12}" /><span id="rpm-val" class="mono">${cfg.rpm ?? 12} rpm</span>
         </label>
-        ${cfg.angle !== false ? `<label class="tb-group" title="Krank açısı (durdurunca elle çevir)"><span>Krank</span><input id="angle" type="range" min="0" max="359" step="1" value="0" /></label>` : ''}
+        ${cfg.angle !== false ? `<label class="tb-group" title="Krank açısı (durdurunca elle çevir)"><span>Krank</span><input id="angle" type="range" min="0" max="${(cfg.cycle || 360) - 1}" step="1" value="0" /></label>` : ''}
         <label class="tb-group" title="Patlatılmış görünüm"><span>${esc(cfg.explodeLabel || 'Parçala')}</span><input id="explode" type="range" min="0" max="1" step="0.01" value="0" /></label>
         <span id="extra-tools"></span>
         <button id="btn-xray" class="tb-btn toggle" title="Gövdeyi / tekneyi şeffaf yap">👁 Röntgen</button>
@@ -283,7 +283,7 @@ export function startViewer(cfg) {
   function loop() {
     requestAnimationFrame(loop);
     const dt = Math.min(clock.getDelta(), 0.05);
-    if (state.playing) state.theta = (state.theta + (+rpmEl.value) * 6 * dt) % 360;
+    if (state.playing) state.theta = (state.theta + (+rpmEl.value) * 6 * dt) % (cfg.cycle || 360);
     model.update(state.theta, state.playing ? dt * (+rpmEl.value) / 12 : 0);
     if (camAnim) {
       camAnim.t = Math.min(1, camAnim.t + dt * 2);
