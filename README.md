@@ -4,7 +4,10 @@ Makine zabiti / makineci eğitimi için hazırlanmış, tarayıcıda çalışan 
 
 ## İçerik
 - `site/` – 3D site (Three.js, kodla çizilmiş şematik modeller)
-  - 2 zamanlı kroshed ana makine (MAN B&W S60ME-C tipine benzer, 6 silindir)
+  - `index.html` – ana sayfa
+  - `makine-dairesi.html` – makine dairesi genel yerleşimi (katlar, ~55 sistem/cihaz, kat filtresi, katları ayırma)
+  - `ana-makine.html` – 2 zamanlı kroshed ana makine (MAN B&W S60ME-C tipine benzer, 6 silindir, çalışan mekanizma, kesit, faz göstergesi)
+  - `js/viewer.js` ortak görüntüleyici · `js/data/` parça bilgi verileri
 - `arastirma/` – içerik kaynağı: araştırma notları ve kaynak listesi (`KAYNAKLAR.md`)
 
 Bilgilerdeki işaretler: **✔** kaynakla teyit edildi · **~** tipik/yaklaşık değer, motora göre değişir. Kesin değerler her zaman geminin kendi kitaplarındadır (Instruction Manual, Project Guide, klas kuralları).

@@ -63,7 +63,7 @@ function makeMat(color, o = {}) {
   });
 }
 
-export function buildEngine() {
+export function buildEngine(opts = {}) {
   const root = new THREE.Group();
   const items = [];          // {obj, part, explode:Vector3, base:Vector3, kind}
   const sectionPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0); // +Z yarısını keser
@@ -142,13 +142,15 @@ export function buildEngine() {
   const LEN = X1 - X0;
 
   // ───────── ZEMİN ─────────
-  const floor = new THREE.Mesh(new THREE.BoxGeometry(18, 0.1, 10), mFloor);
-  floor.position.set(1, -1.8, 0.5);
-  floor.userData.noPick = true;
-  root.add(floor);
-  const grid = new THREE.GridHelper(18, 36, 0x55606a, 0x454d55);
-  grid.position.set(1, -1.74, 0.5);
-  root.add(grid);
+  if (opts.floor !== false) {
+    const floor = new THREE.Mesh(new THREE.BoxGeometry(18, 0.1, 10), mFloor);
+    floor.position.set(1, -1.8, 0.5);
+    floor.userData.noPick = true;
+    root.add(floor);
+    const grid = new THREE.GridHelper(18, 36, 0x55606a, 0x454d55);
+    grid.position.set(1, -1.74, 0.5);
+    root.add(grid);
+  }
 
   // ───────── BEDPLATE ─────────
   const bpX0 = X0 - 0.7, bpX1 = X1 + 0.6;

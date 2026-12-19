@@ -90,6 +90,33 @@ button { font: inherit; color: inherit; }
 .mark.approx { color: var(--approx); }
 .count { color: var(--muted); font-size: 12px; }
 
+.brand-title { color: var(--text); text-decoration: none; display: block; }
+.side-foot { display: flex; justify-content: space-between; }
+.side-foot a.link-btn { text-decoration: none; }
+.open-link { display: inline-block; margin: 0 0 6px; padding: 6px 12px; border-radius: 8px; background: #1f4a6b; border: 1px solid var(--accent); color: #fff; text-decoration: none; font-weight: 600; }
+.open-link:hover { background: #26618d; }
+#extra-panel > * { position: absolute; right: 14px; top: 14px; }
+#levels { display: inline-flex; gap: 4px; }
+#levels select { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 5px 6px; font: inherit; }
+
+/* ── ana sayfa ── */
+body.home { overflow: auto; background: radial-gradient(ellipse at 50% 0%, #26313b 0%, #12171c 70%); }
+.home-wrap { max-width: 1060px; margin: 0 auto; padding: 48px 24px; }
+.home-head h1 { font-size: 34px; margin: 0 0 8px; }
+.home-head p { color: var(--muted); font-size: 16px; max-width: 720px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; margin: 28px 0; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px; text-decoration: none; color: var(--text); display: flex; flex-direction: column; transition: border-color .15s, transform .15s; }
+.card:hover:not(.soon) { border-color: var(--accent); transform: translateY(-2px); }
+.card-icon { font-size: 30px; }
+.card h2 { font-size: 18px; margin: 10px 0 6px; }
+.card p { color: var(--muted); font-size: 13.5px; flex: 1; margin: 0 0 12px; }
+.card-go { color: var(--accent); font-weight: 600; }
+.card.soon { opacity: .55; }
+.card.soon .card-go { color: var(--muted); }
+.home-note { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; }
+.home-note h3 { margin: 0 0 6px; font-size: 15px; }
+.home-note p { margin: 0; color: var(--muted); }
+
 /* ── modal ── */
 .modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; z-index: 50; }
 .modal-card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 22px 26px; max-width: 620px; max-height: 85vh; overflow-y: auto; position: relative; }
