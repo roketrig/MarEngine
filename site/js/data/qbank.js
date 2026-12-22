@@ -22,6 +22,7 @@ export const TOPICS = [
 ];
 
 import { EK1 } from './qbank-ek1.js';
+import { EK2 } from './qbank-ek2.js';
 
 const BASE = [
   // ═══════════════ TEMEL ═══════════════
@@ -172,4 +173,4 @@ const BASE = [
   { k: 'lng', q: 'Uzun duruşta türbin viradorunun çalıştırılmasının sebebi nedir?', o: ['Yağ tasarrufu', 'Rotorun eşit soğuyup eğilmesini (bowing) önlemek', 'Elektrik üretmek', 'Kondenseri boşaltmak', 'Gemiyi yürütmek'], a: 1, e: '~ Sıcak rotor dururken alt ve üst kısmı farklı soğur ve eğilebilir; eğik rotor çalıştırılırsa titreşim ve sürtünme olur.' },
 ];
 
-export const QB = [...BASE, ...EK1];
+export const QB = [...BASE, ...EK1, ...EK2];
