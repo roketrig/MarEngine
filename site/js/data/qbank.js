@@ -16,9 +16,14 @@ export const TOPICS = [
   { k: 'vardiya', ad: 'Vardiya, tur ve yağcı görevleri' },
   { k: 'yat', ad: 'Yat ve tekne motorları' },
   { k: 'lng', ad: 'LNG gemileri ve gaz yakıt' },
+  { k: 'pompa', ad: 'Pompalar, vanalar ve eşanjörler' },
+  { k: 'termo', ad: 'Termodinamik ve temel hesaplar' },
+  { k: 'olcu', ad: 'Ölçü aletleri, ölçme ve bakım teknikleri' },
 ];
 
-export const QB = [
+import { EK1 } from './qbank-ek1.js';
+
+const BASE = [
   // ═══════════════ TEMEL ═══════════════
   { k: 'temel', q: '4 zamanlı bir motorda bir çevrim kaç derece krank açısında tamamlanır?', o: ['180°', '360°', '540°', '720°', '1080°'], a: 3, e: '4 zamanlı çevrim (emme, sıkıştırma, güç, egzoz) krank milinin iki tam turunda, yani 720°\'de tamamlanır. 2 zamanlıda 360°.' },
   { k: 'temel', q: '2 zamanlı bir motorda her silindirde kaç krank turunda bir güç zamanı olur?', o: ['Her turda bir', 'İki turda bir', 'Üç turda bir', 'Dört turda bir', 'Yarım turda bir'], a: 0, e: '2 zamanlı motorda her krank turunda (360°) bir güç zamanı vardır; bu yüzden aynı boyutta daha fazla güç üretir.' },
@@ -166,3 +171,5 @@ export const QB = [
   { k: 'lng', q: 'Buhar tesisinde ana besleme pompası genellikle neyle tahrik edilir?', o: ['Dizel motorla', 'Kendi küçük buhar türbiniyle', 'Ana türbinden zincirle', 'Elle', 'Hidrolik motorla'], a: 1, e: '✔ Genelde tek Curtis kademeli bir türbin; yedek olarak elektrikli besleme pompası bulunur.' },
   { k: 'lng', q: 'Uzun duruşta türbin viradorunun çalıştırılmasının sebebi nedir?', o: ['Yağ tasarrufu', 'Rotorun eşit soğuyup eğilmesini (bowing) önlemek', 'Elektrik üretmek', 'Kondenseri boşaltmak', 'Gemiyi yürütmek'], a: 1, e: '~ Sıcak rotor dururken alt ve üst kısmı farklı soğur ve eğilebilir; eğik rotor çalıştırılırsa titreşim ve sürtünme olur.' },
 ];
+
+export const QB = [...BASE, ...EK1];
