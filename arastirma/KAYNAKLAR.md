@@ -39,6 +39,9 @@
 - ECA ve Tier III: https://ww2.eagle.org/en/rules-and-resources/regulatory-updates/emission-control-areas.html · https://dieselnet.com//standards/inter/imo.php · https://www.dnv.com/news/2026/north-east-atlantic-joins-the-expanding-network-of-ecas/
 - Balast D-2 (8 Eylül 2024): https://www.imo.org/en/MediaCentre/PressBriefings/Pages/21-BWM-Amendments-EIF-.aspx
 
+## Yangın önleme
+- 220 °C üstü sıcak yüzeylerin yalıtımı (SOLAS), gerekçe 250 °C tutuşma: https://www.imca-int.com/safety-events/engine-room-fire/ · https://issuu.com/dnv.com/docs/1305-074_fire_safety_brosjyre_210x2 · https://safety4sea.com/wp-content/uploads/2018/10/IMO-Guidelines-for-measures-to-prevent-fires-in-engine-rooms-and-cargo-pump-rooms-2009_06.pdf
+
 ## Yakıt
 - Cat-fines 15 ppm motor girişi / 60 ppm ISO 8217: https://www.exxonmobil.com/en/marine/technicalresource/categories/exxonmobil-fuel-for-thought-hub/cat-fines-challenge
 - Yakıt değiştirme 2 °C/dk: https://maredu.hcg.gr/modules/document/file.php/MAK330/CHANGE%20OVER%20OF%20FUELS/11-MDT%205212208-3%200%20Fuel%20Oil%20Change-over%20Procedure.pdf

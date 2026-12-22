@@ -190,8 +190,14 @@ function dieselSystems(K, core, o) {
   if (o.panelAt) {
     K.add(K.box(0.3, 0.2, 0.04, mElec), 'panel', [0, 0.2, 0], { at: o.panelAt });
     K.add(K.box(0.2, 0.1, 0.01, K.M('screen', 0x66ccff, { emissive: 0x2288cc, ei: 0.7 })), 'panel', [0, 0.2, 0], { at: [o.panelAt[0], o.panelAt[1] + 0.02, o.panelAt[2] + 0.025], label: 'Gösterge ekranı' });
+    K.add(K.box(0.05, 0.03, 0.01, K.M('hourm', 0x222222)), 'panel', [0, 0.2, 0], { at: [o.panelAt[0] - 0.1, o.panelAt[1] - 0.06, o.panelAt[2] + 0.025], label: 'Çalışma saati sayacı (bakım aralıkları buna göre)' });
     K.add(K.box(0.03, 0.14, 0.03, K.M('lever', 0x2a2f35)), 'controls', [0, 0.2, 0], { at: [o.panelAt[0] + 0.25, o.panelAt[1] - 0.02, o.panelAt[2]], rot: [0, 0, 0.4], label: 'Gaz / vites kolu' });
   }
+  // sintine pompası + şamandıra, yakıt tankı kesme vanası
+  K.add(K.cyl(0.04, 0.1, K.M('bpump', 0x2d6ea8)), 'bilge-pump-yat', [0, -0.15, 0], { at: [xMax + 0.25, fy + 0.07, -0.25], label: 'Elektrikli sintine pompası' });
+  K.add(K.box(0.05, 0.02, 0.03, K.M('float', 0xe0b020)), 'bilge-pump-yat', [0, -0.15, 0], { at: [xMax + 0.36, fy + 0.04, -0.25], label: 'Şamandıra şalteri' });
+  K.add(K.tube([[xMax + 0.25, fy + 0.12, -0.25], [xMax + 0.3, 0.3, -0.5], [xMax + 0.4, 0.5, -0.68]], 0.012, K.M('hose', 0x1a1a1a)), 'bilge-pump-yat', [0, -0.15, 0], { label: 'Sintine pompası çıkış hortumu (borda üstüne)' });
+  K.add(K.sph ? K.sph : K.cyl(0.025, 0.05, K.M('fv', 0xd04545)), 'fuel-shutoff', [0, 0, -0.3], { at: [xMax + 0.38, fy + 0.27, -0.5], label: 'Tank çıkış kesme vanası' });
   // takozlar
   for (const x of [xMin + 0.05, xMax - 0.05]) for (const s of [-1, 1]) {
     K.add(K.box(0.06, 0.05, 0.05, K.M('mount', 0x111111, { rough: 0.9 })), 'mounts', [0, -0.15, 0], { at: [x, fy + 0.1, s * (core.zHalf + 0.03)] });

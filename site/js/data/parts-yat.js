@@ -993,6 +993,29 @@ export const PARTS = {
     dogrulama: '✔ boats.com, Volvo Penta.',
   },
 
+  'bilge-pump-yat': {
+    tr: 'Sintine pompası ve şamandıra şalteri', en: 'Bilge pump & float switch', cat: 'tekne',
+    ozet: 'Teknenin dibinde biriken suyu otomatik olarak dışarı basan elektrikli pompa.',
+    gorev: 'Salmastradan, contalardan veya yağmurdan gelen suyu teknenin en alçak noktasından dışarı atar.',
+    konum: 'Motor bölmesinin altında, sintinenin en alçak yerinde; çıkışı borda üstünden.',
+    malzeme: 'Elektrikli dalgıç pompa, şamandıra şalteri, çek valf, hortum; yelkenlilerde ayrıca el ile çalışan sintine pompası ~.',
+    calisma: 'Şamandıra su seviyesi yükselince pompayı çalıştırır. Pompanın sık çalışması teknenin bir yerden su aldığını gösterir (salmastra, saildrive diyaframı, hortum). Yağlı sintine suyu denize basılmamalıdır.',
+    bakim: ['Şamandıranın serbest hareketini ve pompayı test et', 'Emiş ızgarasını temizle', 'Sintinede yağ varsa kaynağını bul'],
+    ariza: ['Takılı şamandıra → pompa çalışmaz, tekne su alır', 'Akü bitmesi'],
+    iliskili: ['shaft-seal', 'sd-diaphragm', 'battery'],
+  },
+  'fuel-shutoff': {
+    tr: 'Yakıt tankı kesme vanası', en: 'Fuel tank shut-off valve', cat: 'yakit',
+    ozet: 'Yakıt tankı çıkışındaki, yakıtı elle kesen vana.',
+    gorev: 'Bakımda, filtre değişiminde veya yangında yakıt akışını tank çıkışında keser.',
+    konum: 'Yakıt tankının çıkışında; kolay erişilebilir yerde ~.',
+    malzeme: 'Küresel / iğne vana.',
+    calisma: 'Filtre değişiminden önce kapat, sonra aç ve sistemin havasını al.',
+    bakim: ['Ara sıra çevirerek sıkışmasını önle'],
+    ariza: ['Sıkışmış vana'],
+    iliskili: ['racor', 'lift-pump'],
+  },
+
   // ─── SU JETİ (JET SKİ / PWC) ───
   'jet-intake': {
     tr: 'Emiş ızgarası ve emiş kanalı', en: 'Intake grate & intake duct', cat: 'tahrik',

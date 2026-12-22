@@ -437,6 +437,27 @@ export function buildGenset() {
     add(mesh(D.clampsGeo(cl, 0.03), mBolt), 'fuel-filter', [0, 0, -0.75], { label: 'Boru kelepçeleri' });
   }
 
+  // ───────── YAĞCI / MAKİNİST DONANIMLARI ─────────
+  {
+    const G = THREE;
+    const ni = (g) => (g.index ? g.toNonIndexed() : g);
+    const tr = (g, x, y, z, rx = 0, ry = 0, rz = 0) => { g = ni(g); g.applyMatrix4(new G.Matrix4().makeRotationFromEuler(new G.Euler(rx, ry, rz))); g.translate(x, y, z); return g; };
+    const mesh = (geos, m) => new G.Mesh(D.mergeAll(geos), m);
+    const mFace = M('gFace', 0xf2f2f2, { rough: 0.3 }), mRim = M('gRim', 0x2a2f35, { metal: 0.6 });
+    const f = [], r = [];
+    const dial = (x, y, z, rad = 0.025) => { f.push(tr(new G.CylinderGeometry(rad, rad, 0.006, 16), x, y, z, Math.PI / 2)); r.push(tr(new G.TorusGeometry(rad * 1.05, rad * 0.18, 6, 16), x, y, z)); };
+    for (let i = 0; i < N_CYL; i++) { r.push(tr(new G.CylinderGeometry(0.006, 0.006, 0.09, 6), cylX(i) + 0.08, 1.21, 0.3)); dial(cylX(i) + 0.08, 1.27, 0.32); }
+    dial(X0 + 0.08, 0.52, 0.37); dial(X1 + 0.0, 1.32, 0.45); dial(X0 - 0.3, 0.75, -0.36);
+    dial(0.375, 0.68, 0.445, 0.03);
+    add(mesh(f, mFace), 'gen-gauges', [0, 0.6, 0.45], { label: 'Gösterge kadranı' });
+    add(mesh(r, mRim), 'gen-gauges', [0, 0.6, 0.45], { label: 'Termometre / fark basınç göstergesi' });
+    // yağ numune musluğu
+    add(mesh([tr(new G.CylinderGeometry(0.008, 0.008, 0.06, 8), 0.3, 0.22, 0.44, Math.PI / 2), tr(new G.BoxGeometry(0.04, 0.008, 0.01), 0.315, 0.235, 0.47)], M('sample', 0xc9a227, { metal: 0.8 })), 'lo-filter', [0, 0, 0.6], { label: 'Yağ numune musluğu' });
+    // karter havalandırma borusu
+    add(new G.Mesh(D.pipeGeo([[0.8, 0.98, 0.25], [0.8, 1.6, 0.25], [0.8, 1.6, 0.55], [1.15, 1.6, 0.55], [1.15, 2.0, 0.55]], 0.025, { flanges: 'ends', flangeCount: 4 }), M('breath', 0x7d8790, { metal: 0.5 })), 'breather', [0, 0.6, 0.4]);
+    add(cyl(0.05, 0.14, M('breathSep', 0x5a6168, { metal: 0.5 })), 'breather', [0, 0.6, 0.4], { at: [1.15, 1.75, 0.55], label: 'Yağ buharı ayırıcı' });
+  }
+
   // ───────── pickables & güncelleme ─────────
   const pickables = [];
   root.traverse(o => { if (o.isMesh && o.userData.part && !o.userData.noPick) pickables.push(o); });

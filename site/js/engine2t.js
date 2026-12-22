@@ -528,7 +528,7 @@ export function buildEngine(opts = {}) {
   for (let i = 0; i < N_CYL; i++) add(tube([[0, 3.3, -1.42], [cylX(i) * 0.6, 3.05, -1.3], [cylX(i), 2.75, -1.21]], 0.018, M('omdPipe', 0xcc6666), 16), 'omd', [0, 0, -2.6]);
   // lokal kontrol yeri
   add(at(box(0.9, 1.3, 0.35, mPanel), -0.6, 3.9, -2.25), 'local-stand', [0, 0, -2.4]);
-  const lcd = box(0.7, 0.45, 0.02, mScreen); lcd.position.set(-0.6, 4.25, -2.06); add(lcd, 'local-stand', [0, 0, -2.4]);
+  const lcd = box(0.7, 0.45, 0.02, mScreen); lcd.position.set(-0.6, 4.25, -2.44); add(lcd, 'local-stand', [0, 0, -2.4]);
   add(at(box(0.9, 0.08, 1.0, mDark), -0.6, 3.22, -2.1), 'local-stand', [0, 0, -2.4]);
   // ECS kabinleri ve MOP
   add(at(box(0.8, 2.0, 0.6, mPanel), X0 - 1.5, -0.75, -2.0), 'ecs', [-1.4, 0, -1.8]);
@@ -595,6 +595,61 @@ export function buildEngine(opts = {}) {
     add(new THREE.Mesh(D.gratingGeo(X0 - 0.3, X1 + 0.3, -2.2, -1.05, PY), M('grate', 0x9a9f72, { structural: true, metal: 0.5, rough: 0.5 })), 'engine-platform', [0, 3.0, -2.5]);
     add(new THREE.Mesh(D.railingGeo([[X0 - 0.3, PY, -1.06], [X0 - 0.3, PY, -2.2], [X1 + 0.3, PY, -2.2], [X1 + 0.3, PY, -1.06]], 1.0, { r: 0.025, post: 1.0 }), M('rail', 0xe0b020, { metal: 0.3 })), 'engine-platform', [0, 3.0, -2.5]);
     for (const x of [X0 - 0.2, X1 + 0.2]) add(at(box(0.08, PY - 4.6, 0.08, M('rail', 0xe0b020)), x, (PY + 4.6) / 2, -2.15), 'engine-platform', [0, 3.0, -2.5]);
+  }
+
+  // ───────── YAĞCI / MAKİNİST DONANIMLARI ─────────
+  {
+    const G = THREE;
+    const ni = (g) => (g.index ? g.toNonIndexed() : g);
+    const tr = (g, x, y, z, rx = 0, ry = 0, rz = 0) => { g = ni(g); g.applyMatrix4(new G.Matrix4().makeRotationFromEuler(new G.Euler(rx, ry, rz))); g.translate(x, y, z); return g; };
+    const mesh = (geos, m) => new G.Mesh(D.mergeAll(geos), m);
+    const mFace = M('gFace', 0xf2f2f2, { rough: 0.3 }), mRim = M('gRim', 0x2a2f35, { metal: 0.6 });
+    const dial = (face, rim, x, y, z, nAxis = 'z', s = 1, r = 0.06) => {
+      const rot = nAxis === 'z' ? [Math.PI / 2, 0, 0] : nAxis === 'x' ? [0, 0, Math.PI / 2] : [0, 0, 0];
+      face.push(tr(new G.CylinderGeometry(r, r, 0.012, 20), x, y, z, ...rot));
+      rim.push(tr(new G.TorusGeometry(r * 1.02, r * 0.17, 6, 20), x, y, z, nAxis === 'y' ? Math.PI / 2 : 0, nAxis === 'x' ? Math.PI / 2 : 0, 0));
+    };
+    // egzoz termometreleri (her silindir çıkışı) ve ceket suyu çıkış termometreleri
+    const ef = [], er = [];
+    for (let i = 0; i < N_CYL; i++) {
+      er.push(tr(new G.CylinderGeometry(0.012, 0.012, 0.22, 8), cylX(i) + 0.12, 9.22, 0.6));
+      dial(ef, er, cylX(i) + 0.12, 9.36, 0.6, 'z', 1, 0.055);
+      er.push(tr(new G.CylinderGeometry(0.01, 0.01, 0.16, 8), cylX(i) - 0.25, 8.58, -0.62));
+      dial(ef, er, cylX(i) - 0.25, 8.68, -0.66, 'z', 1, 0.045);
+    }
+    add(mesh(ef, mFace), 'exh-receiver', [0, 2.0, 2.2], { label: 'Egzoz sıcaklık termometresi (silindir çıkışı)' });
+    add(mesh(er, mRim), 'exh-receiver', [0, 2.0, 2.2], { label: 'Termometre cebi ve gövdesi' });
+    // süpürme drenajları: her silindirden toplama borusuna, test muslukları
+    const dr = [], dv = [];
+    for (let i = 0; i < N_CYL; i++) {
+      dr.push(D.pipeGeo([[cylX(i) + 0.15, 4.62, -0.98], [cylX(i) + 0.15, 4.62, -1.12], [cylX(i) + 0.15, 4.22, -1.12]], 0.025, { flanges: [], bend: 0.05 }));
+      dv.push(tr(new G.SphereGeometry(0.04, 10, 8), cylX(i) + 0.15, 4.42, -1.12), tr(new G.BoxGeometry(0.12, 0.015, 0.02), cylX(i) + 0.2, 4.42, -1.16));
+    }
+    dr.push(D.pipeGeo([[X0 - 0.05, 4.2, -1.12], [X1 + 0.2, 4.2, -1.12], [X1 + 0.35, 3.6, -1.12]], 0.04, { flanges: 'ends' }));
+    add(mesh(dr, M('drain', 0x5a4632, { metal: 0.4 })), 'scav-drain', [0, 2.0, -1.2], { label: 'Süpürme drenaj borusu' });
+    add(mesh(dv, M('vWheel', 0xd04545, { metal: 0.4 })), 'scav-drain', [0, 2.0, -1.2], { label: 'Drenaj test musluğu' });
+    // piston soğutma yağı çıkış kontrolü: gözetleme camı + termometre (her silindir)
+    const pg = [], pf = [], prim = [];
+    for (let i = 0; i < N_CYL; i++) {
+      const x = cylX(i) + 0.3, y = 3.15, z = -1.21;
+      pg.push(tr(new G.CylinderGeometry(0.055, 0.055, 0.02, 16), x, y, z, Math.PI / 2));
+      prim.push(tr(new G.TorusGeometry(0.06, 0.012, 6, 16), x, y, z));
+      dial(pf, prim, x, y + 0.2, z - 0.01, 'z', 1, 0.04);
+    }
+    add(mesh(pg, M('sight', 0xd6b300, { transparent: true, opacity: 0.7, metal: 0.1, rough: 0.1 })), 'piston-cool-check', [0, 0, -1.6], { label: 'Akış gözetleme camı' });
+    add(mesh(pf, mFace), 'piston-cool-check', [0, 0, -1.6], { label: 'Çıkış yağı termometresi' });
+    add(mesh(prim, mRim), 'piston-cool-check', [0, 0, -1.6], { label: 'Gözetleme camı çerçevesi' });
+    // salmastra kutusu drenaj boruları
+    const sd = [];
+    for (let i = 0; i < N_CYL; i++) sd.push(D.pipeGeo([[cylX(i) - 0.1, 4.38, -0.18], [cylX(i) - 0.1, 4.38, -1.0], [cylX(i) - 0.1, 3.9, -1.1]], 0.018, { flanges: [], bend: 0.05 }));
+    add(mesh(sd, M('sdrain', 0x7a6a40, { metal: 0.4 })), 'stuffing-box', [0, 3.2, -0.5], { label: 'Salmastra drenaj borusu' });
+    // yerel gösterge panosu
+    add(at(box(0.9, 0.85, 0.08, M('gboard', 0x2d4b66, { rough: 0.5 })), 0.45, 4.05, -2.25), 'gauge-board', [0, 0, -2.4]);
+    add(at(box(0.05, 1.1, 0.05, mDark), 0.45, 3.15, -2.25), 'gauge-board', [0, 0, -2.4], { label: 'Pano ayağı' });
+    const bf = [], br2 = [];
+    for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) dial(bf, br2, 0.15 + c * 0.2, 4.25 - r * 0.38, -2.3, 'z', 1, 0.075);
+    add(mesh(bf, mFace), 'gauge-board', [0, 0, -2.4], { label: 'Manometre (yağ, soğutma suyu, yakıt, başlatma havası, kontrol havası, süpürme havası…)' });
+    add(mesh(br2, mRim), 'gauge-board', [0, 0, -2.4], { label: 'Gösterge çerçevesi' });
   }
 
   // ───────── malzeme listesi / pickables ─────────

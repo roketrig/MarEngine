@@ -422,7 +422,7 @@ export const PARTS = {
     ozet: 'Silindirlerden çıkan egzozu turboya taşıyan yalıtımlı boru.',
     gorev: 'Egzozu turbo türbinine iletir.',
     konum: 'Egzoz tarafında, silindir kapakları boyunca.',
-    malzeme: 'Döküm parçalar, genleşme körükleri, yalıtım kaplaması (sıcak yüzeyler 220 °C\'nin altında tutulmalı – SOLAS ~).',
+    malzeme: 'Döküm parçalar, genleşme körükleri, yalıtım kaplaması. Sıcaklığı 220 °C\'nin üstünde olan ve yakıt sistemi arızasında yakıt sıçrayabilecek yüzeyler yalıtılmalıdır ✔ (SOLAS; yağların kendiliğinden tutuşma sıcaklığı genelde 250 °C\'den başlar ✔). Bakımdan sonra yalıtımın eksiksiz geri takılması çok önemlidir ✔.',
     calisma: 'Her silindir çıkışında egzoz sıcaklık sensörü vardır.',
     bakim: ['Körük ve yalıtım kontrolü'],
     ariza: ['Körük çatlağı → egzoz kaçağı', 'Yalıtım hasarı → yangın riski'],
@@ -484,6 +484,29 @@ export const PARTS = {
     bakim: ['Mekanik conta kaçağı (gözlem deliği)', 'Rulman'],
     ariza: ['Conta kaçağı', 'Hava yapma'],
     iliskili: ['lo-cooler', 'charge-air-cooler', 'liner'],
+  },
+
+  breather: {
+    tr: 'Karter havalandırma borusu', en: 'Crankcase breather / vent', cat: 'sistem',
+    ozet: 'Karterdeki gazları ve yağ buharını dışarı veren havalandırma hattı.',
+    gorev: 'Segmanlardan kaçan gazın (blow-by) karterde basınç oluşturmasını önler.',
+    konum: 'Motor bloğunun üstünden çıkar; çoğu tesiste yağ buharı ayırıcıdan geçip güverteye / bacaya gider ~.',
+    malzeme: 'Boru, yağ ayırıcı, drenaj.',
+    calisma: 'Havalandırmadan gelen duman miktarının artması segman aşınmasının (blow-by) işaretidir ~. Hat tıkanırsa karter basıncı artar, contalardan yağ sızar.',
+    bakim: ['Ayırıcı ve drenaj temizliği', 'Havalandırma çıkışından duman miktarını izle'],
+    ariza: ['Tıkanma → karter basıncı, yağ kaçağı', 'Artan duman → blow-by'],
+    iliskili: ['piston-rings', 'crankcase-door', 'oil-sump'],
+  },
+  'gen-gauges': {
+    tr: 'Termometreler ve fark basınç göstergeleri', en: 'Thermometers & differential pressure gauges', cat: 'sistem',
+    ozet: 'Silindir egzoz sıcaklıklarını, su sıcaklıklarını ve filtre tıkanıklığını gösteren yerel göstergeler.',
+    gorev: 'Silindirler arası egzoz sıcaklık farkını, HT / LT su sıcaklıklarını ve filtre fark basıncını (ΔP) yerinde gösterir.',
+    konum: 'Her silindirin egzoz çıkışında, su giriş / çıkışlarında ve yağ filtresinde.',
+    malzeme: 'Cepli termometreler, termokupllar, fark basınç göstergesi.',
+    calisma: 'Bir silindirin egzoz sıcaklığının diğerlerinden ayrılması o silindirde enjektör, valf veya yakıt pompası sorunu olduğunu gösterir. Filtre ΔP\'nin artması filtrenin tıkandığını gösterir; değişim / temizlik zamanı.',
+    bakim: ['Her vardiya oku ve kaydet', 'Silindirleri birbiriyle karşılaştır'],
+    ariza: ['Takılı gösterge, kırık termometre'],
+    iliskili: ['exhaust-manifold', 'lo-filter', 'water-pumps', 'injector'],
   },
 
   // ─── EMNİYET / KONTROL ───

@@ -83,7 +83,7 @@ Gemideki kullanım:
 - **Hava motoru (air starter motor)** – pinyon volana kavrar (yaygın, 7–30 bar). Veya **direkt hava ile silindire** (büyük orta devirlilerde). Küçüklerde **elektrikli marş motoru (24 V)**.
 
 ### 2.14 Emniyet donanımları
-- Aşırı hız trip (mekanik + elektronik), düşük yağ basıncı stop, yüksek HT suyu sıcaklığı stop, **oil mist detector** (≥ 2250 kW veya silindir çapı > 300 mm motorlarda SOLAS II-1/47: yağ buharı dedektörü **veya** yatak sıcaklık izleme ya da eşdeğer cihaz), **karter emniyet valfleri**, **yangın kalkanlı egzoz yalıtımı** (yüzey < 220 °C – SOLAS).
+- Aşırı hız trip (mekanik + elektronik), düşük yağ basıncı stop, yüksek HT suyu sıcaklığı stop, **oil mist detector** (≥ 2250 kW veya silindir çapı > 300 mm motorlarda SOLAS II-1/47: yağ buharı dedektörü **veya** yatak sıcaklık izleme ya da eşdeğer cihaz), **karter emniyet valfleri**, **egzoz yalıtımı**: 220 °C üstündeki ve yakıt sıçrayabilecek yüzeyler yalıtılmalı ✔ (SOLAS; IMCA, DNV).
 
 ---
 

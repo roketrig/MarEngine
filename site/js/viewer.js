@@ -504,7 +504,8 @@ export function startViewer(cfg) {
     else renderer.render(scene, camera);
   }
   if (IS_MOBILE) document.getElementById('sidebar').classList.add('collapsed');
-  (renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve()).then(() => requestAnimationFrame(() => requestAnimationFrame(hideLoading))).catch(hideLoading);
+  (renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve()).then(() => setTimeout(hideLoading, 60)).catch(hideLoading);
+  setTimeout(hideLoading, 6000);
   buildTree();
   paint();
   resize();

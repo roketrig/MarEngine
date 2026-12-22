@@ -122,6 +122,42 @@ export const PARTS = {
     iliskili: ['relief-valve', 'omd', 'frame-box'],
   },
 
+  'scav-drain': {
+    tr: 'Süpürme boşluğu drenajları ve test muslukları', en: 'Scavenge space drains & test cocks', cat: 'yapi',
+    ozet: 'Süpürme boşluğunda biriken yağ, karbon ve suyu boşaltan drenaj hattı ve her silindirin test musluğu.',
+    gorev: 'Silindir yağının fazlasını, yanma artıklarını ve yoğuşan suyu süpürme boşluğundan sürekli boşaltır. Her silindirin drenajından alınan yağ, o silindirin durumunu gösterir.',
+    konum: 'Silindir bloğunun altında, manevra tarafında; her silindirde bir drenaj, ortak toplama borusu ve drenaj tankı.',
+    malzeme: 'Drenaj boruları, test (numune) muslukları, gözetleme camı / drenaj kutusu.',
+    calisma: 'Drenaj yağında demir miktarı (Fe ppm) ve kalan BN izlenerek silindir yağlama dozu ayarlanır ~ (detaylar motor üreticisi ve yağ tedarikçisinin rehberindedir). Drenajın tıkanması süpürme boşluğunda yağ birikmesine ve süpürme yangını riskine yol açar.',
+    bakim: ['Turda drenajların açık ve akıyor olduğunu kontrol et', 'Periyodik drenaj yağı numunesi (Fe, BN) ~', 'Drenajda su görülmesi → hava soğutucu kaçağı veya su ayırıcı sorunu araştır ~'],
+    ariza: ['Tıkalı drenaj → yağ birikmesi → süpürme yangını', 'Artan drenaj miktarı / metal parçacık → segman / gömlek aşınması ~'],
+    iliskili: ['scav-receiver', 'cyl-lub', 'scav-cover', 'cyl-frame'],
+    dogrulama: '~ Analiz limitleri motor üreticisi ve yağ tedarikçisine göre değişir.',
+  },
+  'piston-cool-check': {
+    tr: 'Piston soğutma yağı çıkış kontrolü', en: 'Piston cooling oil outlet monitoring', cat: 'boru',
+    ozet: 'Her pistondan dönen soğutma yağının akışını ve sıcaklığını gösteren gözetleme camları ve termometreler.',
+    gorev: 'Her silindirde piston soğutma yağının gerçekten aktığını ve aşırı ısınmadığını gösterir.',
+    konum: 'Kolon (frame box) üzerinde, manevra tarafında, her silindir hizasında ~.',
+    malzeme: 'Gözetleme camı (akış), termometre; yeni motorlarda akış ve sıcaklık sensörleri ~.',
+    calisma: 'Bir silindirde akış kesilir veya sıcaklık yükselirse piston tepesi aşırı ısınır; alarm ve yavaşlatma (slowdown) devreye girer ~. Yağcı turda silindirleri birbiriyle karşılaştırır.',
+    bakim: ['Turda akış ve sıcaklıkları karşılaştır', 'Gözetleme camı temizliği'],
+    ariza: ['Akış yok → teleskobik boru / kanal tıkanması', 'Sıcaklık yüksek → soğutma yetersiz, piston tepesi hasarı riski'],
+    iliskili: ['piston', 'telescopic-pipe', 'lo-inlet'],
+    dogrulama: '~ Akış ve sıcaklık izleme düzeni motor tipine göre değişir; kesin limitler motor kitabında.',
+  },
+  'gauge-board': {
+    tr: 'Yerel gösterge panosu', en: 'Local gauge board', cat: 'kontrol',
+    ozet: 'Motorun yanındaki, ana basınç ve sıcaklıkları gösteren gösterge panosu.',
+    gorev: 'Alarm sisteminden bağımsız olarak yağ, soğutma suyu, yakıt, başlatma havası, kontrol havası ve süpürme havası basınçlarını yerinde gösterir.',
+    konum: 'Lokal kontrol yerinin yanında, manevra tarafında.',
+    malzeme: 'Bourdon tüplü manometreler, termometreler, gösterge muslukları.',
+    calisma: 'Yağcı ve makinist turda değerleri okur, kayıt defterine yazar ve kontrol odasındaki değerlerle karşılaştırır; farklılık sensör veya gösterge arızasını gösterebilir.',
+    bakim: ['Gösterge kalibrasyonu', 'Gösterge musluklarının açık olduğunu kontrol et'],
+    ariza: ['Takılı ibre, titreşim hasarı'],
+    iliskili: ['local-stand', 'lo-inlet', 'jcw-pipes', 'start-air-pipe'],
+  },
+
   // ─────────────── HAREKETLİ ───────────────
   crankshaft: {
     tr: 'Krank mili', en: 'Crankshaft', cat: 'hareket',
