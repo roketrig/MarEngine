@@ -2,6 +2,7 @@
 import { startViewer } from './viewer.js';
 import { buildOutboard, buildInboardDiesel, buildSterndrive, buildSaildrive, buildIPS, buildWaterjet } from './yatmodels.js';
 import { PARTS, CATEGORIES } from './data/parts-yat.js';
+import { TOUR_YAT } from './data/tours.js';
 
 const NOT = 'Eğitim amaçlı şematik bir modeldir; ölçüler ve parça yerleri gerçeğe yakındır ama birebir değildir. Kesin değerler her zaman o motorun kullanım ve servis kitabındadır.';
 
@@ -62,6 +63,7 @@ startViewer({
   home: P.home, maxDistance: 12, maxFocus: 2.5,
   cycle: P.cycle, rpm: 30, rpmTitle: 'Görsel animasyon hızı (gerçek motorlar çok daha hızlı döner)',
   build: P.build, help: P.help,
+  tour: TOUR_YAT,
   setup: (api) => {
     if (P.variant) {
       document.getElementById('extra-tools').innerHTML = `<label id="levels" class="tb-group" title="Turbolu / atmosferik"><span>Hava</span><select id="var-sel"><option value="turbo">Turbolu</option><option value="na">Atmosferik</option></select></label>`;

@@ -1,6 +1,7 @@
 import { startViewer } from './viewer.js';
 import { buildEngine, phaseOf, PHI, valveLift, INJ_START, INJ_END, EVO, EVC, crankKinematics, LR, PORT_TOP } from './engine2t.js';
 import { PARTS, CATEGORIES, ENGINE_INFO } from './data/parts-2t.js';
+import { TOUR_2T } from './data/tours.js';
 
 let phaseCyl = 0;
 let portOpenA = 0;
@@ -13,6 +14,7 @@ startViewer({
   PARTS, CATEGORIES, INFO: ENGINE_INFO,
   home: { pos: [-12, 11, 19], target: [0.6, 4.2, 0.4] },
   build: () => buildEngine(),
+  tour: TOUR_2T,
   help: [
     '<b>Röntgen</b> gövdeyi şeffaf yapar, <b>Kesit</b> motoru ortadan keser: piston, kroshed, biyel çalışırken görünür.',
     '<b>Parçala</b> kaydırıcısı motoru katman katman ayırır.',

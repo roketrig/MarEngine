@@ -1,6 +1,7 @@
 import { startViewer } from './viewer.js';
 import { buildGenset, phaseOf, PHI, T, inletLift, exhaustLift } from './engine4t.js';
 import { PARTS, CATEGORIES, GEN_INFO } from './data/parts-4t.js';
+import { TOUR_4T } from './data/tours.js';
 
 let phaseCyl = 0;
 
@@ -15,6 +16,7 @@ startViewer({
   rpm: 20,
   rpmTitle: 'Görsel animasyon hızı (gerçek jeneratör 720–1000 rpm döner)',
   build: () => buildGenset(),
+  tour: TOUR_4T,
   help: [
     '<b>Röntgen</b> blok, kapak ve alternatör gövdesini şeffaf yapar; <b>Kesit</b> seti ortadan keser.',
     '<b>Krank</b> kaydırıcısı 0–720° (4 zamanlıda bir çevrim iki krank turudur). Durdurup çevirerek emme ve egzoz valflerinin açılışını, bindirmeyi izle.',

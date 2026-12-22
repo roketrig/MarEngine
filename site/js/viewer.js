@@ -89,6 +89,7 @@ function shell(cfg) {
       <div id="orient">${cfg.orient || ''}</div>
       <div id="extra-panel"></div>
       <div id="quiz" class="hidden"></div>
+      <div id="tour" class="hidden"></div>
       <div id="loading"><div class="spin"></div><div>3D model hazırlanıyor…</div></div>
       <div id="toolbar">
         <button id="btn-play" class="tb-btn" title="Oynat / Durdur">⏸</button>
@@ -102,6 +103,7 @@ function shell(cfg) {
         ${cfg.section !== false ? `<button id="btn-section" class="tb-btn toggle" title="Ortadan kes">✂ Kesit</button>` : ''}
         <button id="btn-isolate" class="tb-btn toggle" title="Sadece seçili parçayı göster" disabled>◎ Sadece bu</button>
         <button id="btn-quality" class="tb-btn" title="Görüntü kalitesi (yüksek: gölge ve ortam kararması)">✨ Yüksek</button>
+        ${cfg.tour ? `<button id="btn-tour" class="tb-btn" title="${esc(cfg.tour.title)}">🧭 ${esc(cfg.tour.short || cfg.tour.title)}</button>` : ''}
         <button id="btn-quiz" class="tb-btn" title="Bu sayfanın parçalarıyla kendini sına">📝 Sınav</button>
         <button id="btn-reset" class="tb-btn" title="Kamerayı sıfırla">⟲</button>
       </div>
@@ -480,6 +482,29 @@ export function startViewer(cfg) {
     quizEl.querySelector('.qz-again').onclick = quizStart;
   }
   document.getElementById('btn-quiz').onclick = () => (Q.on ? quizClose() : quizStart());
+
+  // ───────── KONTROL TURU (vardiya turu / kalkış öncesi) ─────────
+  if (cfg.tour) {
+    const steps = cfg.tour.steps.filter(t => PARTS[t.part] && (meshesByPart[t.part] || []).length);
+    const tp = document.getElementById('tour'), tb = document.getElementById('btn-tour');
+    let ti = 0;
+    const tClose = () => { tp.classList.add('hidden'); tb.classList.remove('on'); };
+    const tShow = () => {
+      const t = steps[ti];
+      cfg.tour.beforeStep?.(api);
+      select(t.part, true);
+      tp.innerHTML = `<div class="qz-head"><b>🧭 ${esc(cfg.tour.title)}</b><span>Adım ${ti + 1}/${steps.length}</span><button class="icon-btn qz-x" title="Kapat">✕</button></div>
+        <div class="qz-q">${esc(t.baslik)}</div>
+        <ul class="tour-list">${t.kontrol.map(k => `<li>${marks(k)}</li>`).join('')}</ul>
+        ${t.not ? `<div class="qz-e">${marks(t.not)}</div>` : ''}
+        <div class="qz-actions"><button class="tb-btn t-prev" ${ti === 0 ? 'disabled' : ''}>← Önceki</button><button class="tb-btn t-next">${ti + 1 < steps.length ? 'Sonraki →' : 'Bitir'}</button></div>
+        <div class="tour-foot">${esc(cfg.tour.foot || 'Örnek kontrol listesidir; gerçekte motor kitabı, şirket prosedürü ve sorumlu makinistin talimatları geçerlidir.')}</div>`;
+      tp.querySelector('.qz-x').onclick = tClose;
+      tp.querySelector('.t-prev').onclick = () => { if (ti > 0) { ti--; tShow(); } };
+      tp.querySelector('.t-next').onclick = () => { if (ti + 1 < steps.length) { ti++; tShow(); } else { tClose(); select(null); } };
+    };
+    tb.onclick = () => { if (!tp.classList.contains('hidden')) return tClose(); if (Q.on) quizClose(); ti = 0; tp.classList.remove('hidden'); tb.classList.add('on'); tShow(); };
+  }
 
   Object.assign(api, { select, paint, flyTo, state, angleEl, model, camera, controls, THREE, quizStart });
   cfg.setup?.(api);
