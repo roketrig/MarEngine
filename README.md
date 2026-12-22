@@ -8,6 +8,8 @@ Makine zabiti / makineci eğitimi için hazırlanmış, tarayıcıda çalışan 
   - `makine-dairesi.html` – makine dairesi genel yerleşimi (katlar, ~55 sistem/cihaz, kat filtresi, katları ayırma)
   - `jenerator.html` – 4 zamanlı dizel jeneratör seti (6 silindir sıralı + fırçasız alternatör, valf mekanizması, 720° çevrim göstergesi)
   - `yat.html` – yat ve tekne motorları: `dt-2t.html`, `dt-4t.html` (dıştan takma), `ic-dizel.html` (içten takma dizel, turbo/atmosferik), `sterndrive.html`, `saildrive.html`, `ips.html`, `jet.html` (su jeti / jet ski)
+  - `lng.html` – LNG gemisi buhar türbinli makine dairesi (kazanlar, türbinler, kondenser, BOG gaz yakıt sistemi, GCU, kargo kompresörleri)
+  - `sorular.html` – A–E şıklı soru bankası (konu seçimi, çalışma / sınav modu, yanlışları tekrar) – `js/data/qbank.js` + parça kartlarından otomatik sorular
   - `ana-makine.html` – 2 zamanlı kroshed ana makine (MAN B&W S60ME-C tipine benzer, 6 silindir, çalışan mekanizma, kesit, faz göstergesi)
   - Her sayfada **📝 Sınav** modu: 3D'de vurgulanan parçayı bul, tanımdan / arızadan parçayı bil ve kaynakla teyitli özel sorular (`js/data/quiz.js`)
   - Her sayfada **🧭 kontrol turu**: makine dairesinde vardiya turu, ana makinede çalıştırma öncesi hazırlık, jeneratörde jeneratör turu, yat sayfalarında kalkış öncesi kontrol (`js/data/tour-er.js`, `js/data/tours.js`)
