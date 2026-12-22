@@ -79,3 +79,21 @@ export const TOUR_YAT = {
     { part: 'exhaust-thru', baslik: 'Çalıştırdıktan sonra – egzozdan su', kontrol: ['Egzoz çıkışından soğutma suyu geliyor mu? Gelmiyorsa hemen durdur', 'Göstergeler: yağ basıncı, sıcaklık, şarj'] },
   ],
 };
+
+export const TOUR_LNG = {
+  title: 'Buhar tesisi turu', short: 'Tesis turu',
+  steps: [
+    { part: 'ecr-lng', baslik: 'Kontrol odası', kontrol: ['Kazan yükü, buhar basıncı ve sıcaklığı, su seviyeleri', 'Gaz yakma modu (gaz / akaryakıt / karışık), tank basınçları', 'Gaz algılama paneli: alarm yok'] },
+    { part: 'main-boiler', baslik: 'Ana kazanlar', kontrol: ['İki su seviye göstergesi birbiriyle ve uzaktan göstergeyle uyumlu', 'Kazan suyu testi sonuçları (fosfat, pH, klorür, iletkenlik)', 'Buhar ve su kaçağı, kazan dış kaplaması'], not: 'Kazanda en tehlikeli durum düşük su seviyesidir.' },
+    { part: 'burner', baslik: 'Kazan önü – brülörler', kontrol: ['Alev rengi ve kararlılığı (gözetleme camından)', 'Gaz brülör valflerinde kaçak yok; akaryakıt atomizörleri'] },
+    { part: 'master-gas-valve', baslik: 'Gaz valf üniteleri', kontrol: ['Ünite odası havalandırması çalışıyor, gaz dedektörü alarm vermiyor', 'Gaz basıncı normal'] },
+    { part: 'hp-turbine', baslik: 'Ana türbinler', kontrol: ['Titreşim ve rotor eksenel konumu', 'Conta buharı basıncı; yatak sıcaklıkları'] },
+    { part: 'main-condenser', baslik: 'Ana kondenser', kontrol: ['Vakum değeri', 'Salinometre (tuzluluk) – deniz suyu kaçağı yok', 'Sıcak kuyu seviyesi'] },
+    { part: 'condensate-pump', baslik: 'Kondens pompaları', kontrol: ['Basma basıncı, salmastra (vakuma hava girmesin)'] },
+    { part: 'deaerator', baslik: 'Deaeratör', kontrol: ['Seviye ve basınç normal'] },
+    { part: 'main-feed-pump', baslik: 'Besleme pompaları', kontrol: ['Basma basıncı, titreşim, yağlama', 'Yedek pompa otomatikte'] },
+    { part: 'reduction-gear', baslik: 'Redüksiyon dişlisi ve şaft', kontrol: ['Yağ basıncı ve sıcaklığı', 'Ara şaft yatak sıcaklıkları'] },
+    { part: 'turbo-gen', baslik: 'Türbo jeneratörler', kontrol: ['Yük, frekans, gerilim', 'Titreşim, yağ'] },
+    { part: 'gcu', baslik: 'GCU', kontrol: ['Çalışıyorsa alev ve sıcaklıklar normal'] },
+  ],
+};

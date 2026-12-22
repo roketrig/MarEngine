@@ -66,3 +66,11 @@
 - FWG'nin kıyıdan çalıştırma mesafesi (bağlayıcı IMO rakamı bulunamadı)
 - Bakım periyotları (tamamı üreticiye göre değişir; PMS – planlı bakım sistemine bakılmalı)
 - Benzinli teknede blower süresi (4 dk, ABD uygulaması)
+
+## LNG gemileri
+- Buhar türbinli tesis: 2 kazan, ~60 bar, 515–525 °C; verim karşılaştırması: https://yadda.icm.edu.pl/baztech/element/bwmeta1.element.baztech-42ea8443-60ef-4cbc-94dc-35771960cebf/c/10.2478_ntpe-2018-0050.pdf · https://www.jmr.unican.es/jmr/article/download/934/884/3563
+- Buhar çevrimi (kondenser, deaeratör, conta buharı kondenseri, Curtis kademeli besleme pompası türbini): https://hrcak.srce.hr/file/311788 · https://hrcak.srce.hr/file/317334
+- BOG kazanda yakma, GCU, yeniden sıvılaştırma (patentler): https://patents.google.com/patent/US4417878A/enExample · https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/7793502 · https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/8959930
+- ME-GI 300 bar (emniyet 350 bar), ME-GA 5,5–12 barg: https://man-es.com/applications/projectguides/2stroke/content/199135260.pdf · https://WWW.MAN-ES.COM/docs/default-source/marine/tools/me-ga---the-latest-dual-fuel-man-b-w-two-stroke-engine.pdf
+- X-DF / ME-GI karşılaştırması: https://www.mdpi.com/2071-1050/17/11/5140
+- IGF Code: gaz valf ünitesi çift blok + tahliye, 30 hava değişimi/saat: https://man-es.com/applications/projectguides/2stroke/content/199166780.pdf · https://wwwcdn.imo.org/localresources/en/publications/Documents/Supplements/English/QQ109E_supplement_January2024_PQ.pdf · https://www.wartsila.com/marine/products/fuel-supply-systems/gas-valve-unit
