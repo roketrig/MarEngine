@@ -408,6 +408,114 @@ export function buildEngineRoom() {
     P(new THREE.Mesh(D.pipeGeo([[9.3, Y.UP + 4.4, 8.2], [9.3, Y.UP + 5.2, 8.2], [9.3, Y.UP + 5.2, -9.0], [9.3, Y.UP - 0.35, -9.0]], 0.1, { flanges: 'all' }), M('pipe4', 0xc8ccd0)), 'piping', undefined, undefined, undefined, { level: 3, label: 'Ana buhar hattı (kazandan)' });
   }
 
+  // ───────── YAĞCI / MAKİNİST DONANIMLARI ─────────
+  {
+    const G = THREE;
+    const ni = (g) => (g.index ? g.toNonIndexed() : g);
+    const tr = (g, x, y, z, rx = 0, ry = 0, rz = 0) => { g = ni(g); g.applyMatrix4(new G.Matrix4().makeRotationFromEuler(new G.Euler(rx, ry, rz))); g.translate(x, y, z); return g; };
+    const mk = (geos, key, color, opt) => new G.Mesh(D.mergeAll(geos), M(key, color, opt));
+    const PL = (geos, key, color, opt, part, label) => {
+      const groups = {};
+      for (const g of geos) { g.computeBoundingBox(); const L = levelOf((g.boundingBox.min.y + g.boundingBox.max.y) / 2); (groups[L] ||= []).push(g); }
+      for (const L in groups) P(mk(groups[L], key, color, opt), part, undefined, undefined, undefined, { level: +L, label });
+    };
+    // sondaj boruları
+    const sp = [], spCap = [];
+    for (const [x, z, h] of [[-12.6, -4.5, 0.9], [-12.6, 4.5, 0.9], [-5.5, 7.9, 0.9], [-4.4, 1.9, 0.9], [6.5, 5.9, 0.9], [9.5, -5.4, 0.9]]) {
+      sp.push(tr(new G.CylinderGeometry(0.035, 0.035, h, 12), x, h / 2, z));
+      spCap.push(tr(new G.CylinderGeometry(0.05, 0.05, 0.06, 12), x, h + 0.03, z), tr(new G.BoxGeometry(0.03, 0.03, 0.12), x, h + 0.07, z));
+      spCap.push(tr(new G.CylinderGeometry(0.015, 0.015, 0.08, 8), x + 0.05, h - 0.18, z, 0, 0, Math.PI / 2));
+    }
+    P(mk(sp, 'spPipe', 0x6d7680, { metal: 0.6 }), 'sounding-pipe', undefined, undefined, undefined, { level: 0, label: 'Sondaj borusu' });
+    P(mk(spCap, 'spCap', 0xc9a227, { metal: 0.8, rough: 0.3 }), 'sounding-pipe', undefined, undefined, undefined, { level: 0, label: 'Kendiliğinden kapanan kapak ve kontrol musluğu' });
+    // seviye camları
+    const gg = [], ggV = [];
+    for (const x of [-13.4, -11.2, -9.0, -7.1]) {
+      gg.push(tr(new G.BoxGeometry(0.05, 3.2, 0.03), x + 0.55, Y.UP + 2.0, 6.27));
+      for (const y of [Y.UP + 0.35, Y.UP + 3.65]) ggV.push(tr(new G.BoxGeometry(0.1, 0.1, 0.08), x + 0.55, y, 6.26), tr(new G.BoxGeometry(0.14, 0.02, 0.02), x + 0.55, y, 6.2));
+    }
+    gg.push(tr(new G.BoxGeometry(0.04, 0.7, 0.03), -11.4, Y.UP + 3.2, -7.98));
+    P(mk(gg, 'glass', 0x9fd4ff, { transparent: true, opacity: 0.55, metal: 0.1, rough: 0.1 }), 'gauge-glass', undefined, undefined, undefined, { level: 3, label: 'Düz camlı seviye göstergesi' });
+    P(mk(ggV, 'ggValve', 0xd04545, { metal: 0.4 }), 'gauge-glass', undefined, undefined, undefined, { level: 3, label: 'Kendiliğinden kapanan gösterge vanası' });
+    // manometre / termometre
+    const gface = [], grim = [];
+    const gauge = (x, y, z, ry = 0) => {
+      gface.push(tr(new G.CylinderGeometry(0.065, 0.065, 0.012, 20), x, y, z, Math.PI / 2, ry));
+      grim.push(tr(new G.TorusGeometry(0.067, 0.012, 6, 20), x, y, z, 0, ry), tr(new G.CylinderGeometry(0.012, 0.012, 0.12, 8), x, y - 0.1, z - Math.cos(ry) * 0.0, 0, 0, 0));
+    };
+    for (let k = 0; k < 3; k++) gauge(-12 + k * 1.4, 0.95, -7.68);
+    gauge(-6.6, 0.95, -7.68); gauge(-5.2, 0.95, -7.68);
+    gauge(1.0, 0.95, -5.08); gauge(2.4, 0.95, -5.08);
+    gauge(-12.5, 1.15, 7.42); gauge(-10.6, 1.15, 7.42);
+    gauge(10.2, Y.LP + 0.95, -7.88); gauge(11.5, Y.LP + 0.95, -7.88);
+    for (const x of [-9.2, -8.6, -8.0]) gauge(x, Y.LP + 1.25, -5.27);
+    for (const x of [6.6, 8.0]) { gauge(x - 0.1, Y.LP + 2.35, -7.72); gauge(x + 0.1, Y.LP + 2.35, -7.72); }
+    gauge(10.56, 2.4, 8.6, Math.PI / 2); gauge(10.56, 2.4, 6.9, Math.PI / 2);
+    gauge(9.3, Y.UP + 3.6, 6.83); gauge(-11.2, Y.MP + 1.6, -5.6);
+    PL(gface, 'gFace', 0xf2f2f2, { rough: 0.3 }, 'gauges', 'Gösterge kadranı');
+    PL(grim, 'gRim', 0x2a2f35, { metal: 0.6 }, 'gauges', 'Manometre / termometre');
+    // el çarklı vanalar
+    const vb = [], vw = [];
+    const valve = (x, y, z, axis = 'y') => {
+      const rot = axis === 'y' ? [0, 0, 0] : axis === 'z' ? [Math.PI / 2, 0, 0] : [0, 0, Math.PI / 2];
+      const b = new G.SphereGeometry(0.075, 12, 8); vb.push(tr(b, x, y, z));
+      const bonnet = new G.CylinderGeometry(0.03, 0.04, 0.16, 10); bonnet.translate(0, 0.12, 0); vb.push(tr(bonnet, x, y, z, ...rot));
+      const wheel = new G.TorusGeometry(0.085, 0.012, 6, 18); wheel.rotateX(Math.PI / 2); wheel.translate(0, 0.21, 0); vw.push(tr(wheel, x, y, z, ...rot));
+      for (let k = 0; k < 3; k++) { const sp2 = new G.BoxGeometry(0.17, 0.012, 0.012); sp2.rotateY(k * Math.PI / 3); sp2.translate(0, 0.21, 0); vw.push(tr(sp2, x, y, z, ...rot)); }
+    };
+    for (let k = 0; k < 3; k++) valve(-12 + k * 1.4, 0.45, -8.75);
+    valve(-6.6, 0.45, -8.75); valve(-5.2, 0.45, -8.75);
+    valve(-5.9, 2.6, -9.55); valve(11.2, 3.35, 8.6); valve(11.2, 3.35, 6.9);
+    valve(-12.5, 0.6, 6.4); valve(-10.6, 0.6, 6.4); valve(1.7, 0.42, -4.6);
+    valve(-10.5, 1.6, -9.75, 'z'); valve(7.3, Y.LP + 0.9, -9.75, 'z');
+    for (const x of [-13.4, -11.2, -9.0, -7.1]) valve(x - 0.4, Y.UP + 0.3, 6.15);
+    PL(vb, 'vBody', 0x4a525a, { metal: 0.6 }, 'valves', 'Vana gövdesi');
+    PL(vw, 'vWheel', 0xd04545, { metal: 0.4 }, 'valves', 'Vana çarkı');
+    // numune muslukları
+    const sc = [];
+    for (const [x, y, z] of [[-9.1, Y.LP + 0.75, 8.33], [1.7, 0.9, -5.08], [-7.0, Y.LP + 0.35, -5.42], [7.4, Y.LP + 0.4, 6.88], [6.3, Y.UP + 0.2, 9.08], [6.6, Y.LP + 0.4, -7.72], [12.5, 7.6, -1.18]]) {
+      sc.push(tr(new G.CylinderGeometry(0.015, 0.015, 0.12, 8), x, y, z, Math.PI / 2), tr(new G.BoxGeometry(0.08, 0.015, 0.02), x + 0.03, y + 0.03, z + 0.05));
+    }
+    PL(sc, 'sample', 0xc9a227, { metal: 0.8 }, 'sample-cock', 'Numune musluğu');
+    // damlama tavaları
+    const tray = (x0, x1, z0, z1, y) => { const r = []; const w = x1 - x0, d = z1 - z0, xc = (x0 + x1) / 2, zc = (z0 + z1) / 2; r.push({ p: [xc, y, zc], size: [w, 0.015, d] }, { p: [xc, y + 0.04, z0], size: [w, 0.08, 0.015] }, { p: [xc, y + 0.04, z1], size: [w, 0.08, 0.015] }, { p: [x0, y + 0.04, zc], size: [0.015, 0.08, d] }, { p: [x1, y + 0.04, zc], size: [0.015, 0.08, d] }); return r; };
+    const trayGeos = [tray(-14.3, -8.6, 7.9, 9.8, Y.LP + 0.01), tray(-10.3, -6.9, -7.2, -5.2, Y.LP + 0.01), tray(0.4, 3.0, -6.0, -4.8, 0.01)];
+    for (let k = 0; k < 3; k++) trayGeos.push(tray(-13.4 + k * 2.8 - 0.9, -13.4 + k * 2.8 + 0.9, -10.1, -4.6, Y.MP + 0.01));
+    for (let i = 0; i < trayGeos.length; i++) trayGeos[i] = D.ribsGeo(trayGeos[i]);
+    PL(trayGeos, 'tray', 0x8a7a3a, { metal: 0.4 }, 'drip-tray', 'Damlama tavası');
+    // yangın söndürücüler ve EEBD
+    const ext = [], extH = [];
+    const extg = (x, y, z, big = false) => {
+      const r = big ? 0.22 : 0.09, h = big ? 0.85 : 0.5;
+      ext.push(tr(new G.CylinderGeometry(r, r, h, 16), x, y + h / 2 + (big ? 0.12 : 0), z));
+      extH.push(tr(new G.CylinderGeometry(r * 0.35, r * 0.35, 0.08, 8), x, y + h + (big ? 0.12 : 0) + 0.04, z), tr(new G.TorusGeometry(r * 0.8, 0.012, 6, 14), x + r, y + h * 0.6, z, 0, Math.PI / 2));
+      if (big) for (const s2 of [-1, 1]) extH.push(tr(new G.CylinderGeometry(0.12, 0.12, 0.05, 14), x, y + 0.12, z + s2 * 0.25, Math.PI / 2));
+    };
+    for (const [x, y, z] of [[-3.6, 0, -3.3], [5.6, 0, 5.9], [-5.6, Y.LP, -3.4], [4.6, Y.LP, 4.7], [-3.6, Y.MP, -3.3], [4.8, Y.MP, 4.9], [-4.6, Y.UP, -3.3], [5.2, Y.UP, 4.9]]) extg(x, y, z);
+    extg(-5.8, Y.MP, -3.6, true);
+    PL(ext, 'ext', 0xd02020, { rough: 0.35 }, 'extinguisher', 'Yangın söndürücü');
+    PL(extH, 'extH', 0x1a1a1a, {}, 'extinguisher', 'Söndürücü başlığı / hortum / tekerlek');
+    const eb = [];
+    for (const y of [0, Y.LP, Y.MP, Y.UP]) eb.push(tr(new G.BoxGeometry(0.35, 0.45, 0.16), -6.8, y + 1.3, -10.85));
+    PL(eb, 'eebd', 0xf07a10, { rough: 0.5 }, 'eebd', 'EEBD kutusu');
+    // merdivenler (tank top → alt → orta → üst platform)
+    const stairGeos = [];
+    const stair = (xa, ya, xb, yb, z0, z1) => {
+      const st = [];
+      const len = Math.hypot(xb - xa, yb - ya), ang = Math.atan2(yb - ya, xb - xa);
+      for (const z of [z0, z1]) { const b = new G.BoxGeometry(len, 0.18, 0.04); b.rotateZ(ang); b.translate((xa + xb) / 2, (ya + yb) / 2, z); st.push(b); }
+      const n = Math.round((yb - ya) / 0.24);
+      for (let k = 1; k < n; k++) { const t = k / n; const b = new G.BoxGeometry(0.2, 0.025, z1 - z0); b.translate(xa + (xb - xa) * t, ya + (yb - ya) * t, (z0 + z1) / 2); st.push(b); }
+      st.push(D.railingGeo([[xa, ya, z1 + 0.03], [xb, yb, z1 + 0.03]], 0.9, { r: 0.018, post: 1.0 }));
+      st.push(D.railingGeo([[xa, ya, z0 - 0.03], [xb, yb, z0 - 0.03]], 0.9, { r: 0.018, post: 1.0 }));
+      stairGeos.push(D.mergeAll(st));
+    };
+    stair(4.3, 0, 6.9, Y.LP, 4.75, 5.45);
+    stair(6.9, Y.LP, 4.3, Y.MP, 5.6, 6.3);
+    stair(4.3, Y.MP, 6.9, Y.UP, 4.75, 5.45);
+    PL(stairGeos, 'stair', 0xe0b020, { metal: 0.4 }, 'stairs', 'Merdiven');
+  }
+
   // ───────── pickables ─────────
   const pickables = [];
   root.traverse(o => { if (o.isMesh && o.userData.part && !o.userData.noPick) pickables.push(o); });

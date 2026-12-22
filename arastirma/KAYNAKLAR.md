@@ -29,7 +29,9 @@
 ## Kurallar (SOLAS / IACS / MARPOL)
 - Karter emniyet valfleri (≥200 mm çap / ≥0,6 m³, 115 cm²/m³): https://legislation.gov.uk/uksi/1998/2515/regulation/50?view=plain
 - Hava tüpleri 12/6 start (IACS UR M61): https://www.scribd.com/document/408265806/ur-m61
-- Acil jeneratör 45 saniye: https://www.tc.gc.ca/eng/marinesafety/tp-tp14609-5-machinery-installation-338.htm
+- Acil jeneratör 45 saniye, 3 start + ikinci kaynak (SOLAS II-1/44, MSC/Circ.736): https://www.tc.gc.ca/eng/marinesafety/tp-tp14609-5-machinery-installation-338.htm · https://www.deutsche-flagge.de/de/redaktion/dokumente/interpretationen/solas/ii-1/msc-circ-736-interpretations-of-vague-expressions-in-solas-chapter-ii1_treeview_12666.pdf (ABD: 6 start, 46 CFR 112.50)
+- Sondaj boruları kendiliğinden kapanan kapak, düz camlı seviye göstergesi + kendiliğinden kapanan vana: https://assets.publishing.service.gov.uk/media/5a7c0043ed915d01ba1ca81b/ch10_r2.3_05.11_-_miscellaneous_items_-_final_1.pdf · https://www.ecfr.gov/current/title-46/chapter-I/subchapter-F/part-56/subpart-56.50/section-56.50-90
+- Vardiya turu / yağcı görevleri: https://weh.maritime.edu/stcw/2018/assessments/Engine/oicew41d.html · https://www.ics-shipping.org/crm_common/assets/resources/ics_erpg2_b_engine_room_checklists_and_permits.pdf
 - Dümen 28 saniye (SOLAS II-1/29): https://turkloydu.org/pdf-files/iacs-karar-ve-csr-degisimleri/iacs-es-yorumlari/UI_SC246_Rev1_TR_EN.pdf
 - Acil dümen tatbikatı 3 ay (SOLAS V/26): https://www.nautinst.org/static/095339d6-8534-4630-a725c69f502dd9b5/HE01195-SOLAS-onboard-drill-requirements.pdf
 - 2 servis tankı / 8 saat (SOLAS II-1/26.11, IACS UI SC123): https://www.turkloydu.org/pdf-files/iacs-karar-ve-csr-degisimleri/iacs-es-yorumlari/UI_SC123_Rev4_TR_EN.pdf
