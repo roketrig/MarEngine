@@ -1,13 +1,13 @@
 // Ortak 3D görüntüleyici: sahne, parça listesi, bilgi kartı, araç çubuğu
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import * as THREE from '../vendor/three/three.module.min.js';
+import { OrbitControls } from '../vendor/three/jsm/controls/OrbitControls.js';
+import { RoomEnvironment } from '../vendor/three/jsm/environments/RoomEnvironment.js';
 import { QUIZ } from './data/quiz.js';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { RoundedBoxGeometry } from '../vendor/three/jsm/geometries/RoundedBoxGeometry.js';
+import { EffectComposer } from '../vendor/three/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from '../vendor/three/jsm/postprocessing/RenderPass.js';
+import { GTAOPass } from '../vendor/three/jsm/postprocessing/GTAOPass.js';
+import { OutputPass } from '../vendor/three/jsm/postprocessing/OutputPass.js';
 
 const IS_MOBILE = window.matchMedia('(max-width: 900px), (pointer: coarse)').matches;
 
@@ -120,8 +120,8 @@ function shell(cfg) {
         <p>${esc(cfg.INFO.not)}</p>
         <h3>Nasıl kullanılır?</h3>
         <ul>
-          <li><b>Döndür:</b> sol tık + sürükle · <b>Kaydır:</b> sağ tık + sürükle · <b>Yakınlaş:</b> tekerlek</li>
-          <li><b>Parçaya tıkla</b> → sağda bilgi kartı açılır; aynı türdeki tüm parçalar vurgulanır.</li>
+          ${IS_MOBILE ? '<li><b>Döndür:</b> tek parmakla sürükle · <b>Yakınlaş / kaydır:</b> iki parmak</li>' : '<li><b>Döndür:</b> sol tık + sürükle · <b>Kaydır:</b> sağ tık + sürükle · <b>Yakınlaş:</b> tekerlek</li>'}
+          <li><b>Parçaya tıkla</b> → bilgi kartı açılır; aynı türdeki tüm parçalar vurgulanır.</li>
           ${(cfg.help || []).map(h => `<li>${h}</li>`).join('')}
         </ul>
         <h3>Doğrulama işaretleri</h3>
@@ -137,6 +137,16 @@ export function startViewer(cfg) {
   const canvas = document.getElementById('c');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   let quality = localStorage.getItem('ml-quality') || (IS_MOBILE ? 'low' : 'high');
+  // telefonda yüksek kalite sekmeyi çökerttiyse sonraki açılışta düşük kaliteye dön
+  if (IS_MOBILE && quality === 'high') {
+    if (localStorage.getItem('ml-trial')) { quality = 'low'; localStorage.setItem('ml-quality', 'low'); localStorage.removeItem('ml-trial'); }
+    else { localStorage.setItem('ml-trial', '1'); setTimeout(() => localStorage.removeItem('ml-trial'), 10000); }
+  }
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    if (IS_MOBILE) localStorage.setItem('ml-quality', 'low');
+    window.__bootFail?.('3D görüntü durdu', 'Telefonun grafik belleği yetmemiş olabilir. Diğer sekmeleri kapatıp yeniden dene; kalite Düşük olarak ayarlandı.');
+  });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, IS_MOBILE ? 1.5 : 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -177,14 +187,21 @@ export function startViewer(cfg) {
   ground.rotation.x = -Math.PI / 2; ground.position.set(bc.x, bb.min.y - 0.002, bc.z); ground.receiveShadow = true;
   scene.add(ground);
   // son işlem: ortam kararması (GTAO)
-  const composer = new EffectComposer(renderer);
-  composer.renderTarget1.samples = 4; composer.renderTarget2.samples = 4;
-  composer.addPass(new RenderPass(scene, camera));
-  const gtao = new GTAOPass(scene, camera, 1, 1);
-  gtao.output = GTAOPass.OUTPUT.Default;
-  gtao.updateGtaoMaterial({ radius: Math.max(0.05, ext * 0.025), distanceExponent: 1.5, thickness: Math.max(0.05, ext * 0.02), scale: 1.2 });
-  composer.addPass(gtao);
-  composer.addPass(new OutputPass());
+  // yalnızca yüksek kalitede ve ilk gerektiğinde kurulur (telefonda grafik belleği ayırmasın)
+  let composer = null;
+  function getComposer() {
+    if (composer) return composer;
+    composer = new EffectComposer(renderer);
+    composer.renderTarget1.samples = 4; composer.renderTarget2.samples = 4;
+    composer.addPass(new RenderPass(scene, camera));
+    const gtao = new GTAOPass(scene, camera, 1, 1);
+    gtao.output = GTAOPass.OUTPUT.Default;
+    gtao.updateGtaoMaterial({ radius: Math.max(0.05, ext * 0.025), distanceExponent: 1.5, thickness: Math.max(0.05, ext * 0.02), scale: 1.2 });
+    composer.addPass(gtao);
+    composer.addPass(new OutputPass());
+    composer.setSize(canvas.clientWidth, canvas.clientHeight);
+    return composer;
+  }
   const viewState = { xray: false, section: false };
   function applyQuality() {
     sun.castShadow = quality === 'high';
@@ -201,7 +218,7 @@ export function startViewer(cfg) {
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     renderer.setSize(w, h, false);
-    composer.setSize(w, h);
+    composer?.setSize(w, h);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     if (!homeFitted && w > 0 && h > 0) {
@@ -525,7 +542,7 @@ export function startViewer(cfg) {
     }
     controls.update();
     if ((tick++ & 3) === 0) cfg.onTick?.(api);
-    if (quality === 'high' && !viewState.xray && !viewState.section) composer.render();
+    if (quality === 'high' && !viewState.xray && !viewState.section) getComposer().render();
     else renderer.render(scene, camera);
   }
   if (IS_MOBILE) document.getElementById('sidebar').classList.add('collapsed');

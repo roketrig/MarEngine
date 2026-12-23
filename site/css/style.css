@@ -148,7 +148,7 @@ body.home { overflow: auto; background: radial-gradient(ellipse at 50% 0%, #2631
 .modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; z-index: 50; }
 .modal-card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 22px 26px; max-width: 620px; max-height: 85vh; overflow-y: auto; position: relative; }
 .modal-close { position: absolute; top: 12px; right: 12px; }
-.modal-card h2 { margin-top: 0; }
+.modal-card h2 { margin-top: 0; padding-right: 44px; }
 .modal-card h3 { font-size: 14px; margin-bottom: 4px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
 
 #loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: radial-gradient(ellipse at 50% 30%, #26313b 0%, #12171c 75%); color: var(--muted); z-index: 8; transition: opacity .35s; }
@@ -179,6 +179,13 @@ body.home { overflow: auto; background: radial-gradient(ellipse at 50% 0%, #2631
 .qb-rev { border-top: 1px solid var(--line); padding: 10px 0; }
 .qb-rev .qb-q { font-size: 15px; margin-bottom: 6px; }
 .bad-t { color: var(--danger); } .ok-t { color: var(--ok); }
+
+.boot-wait { padding: 40vh 20px 0; width: 100%; text-align: center; color: var(--muted); }
+#boot-error { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; background: #12171c; color: #e6edf3; line-height: 1.5; }
+#boot-error > div { max-width: 460px; }
+#boot-error a { color: #4db3ff; margin-left: 12px; }
+#boot-error button { padding: 12px 18px; border: 0; border-radius: 8px; background: #4db3ff; color: #06131d; font-weight: 700; font-size: 16px; }
+.boot-detail { font-size: 12px; opacity: .7; word-break: break-word; }
 
 @media (max-width: 900px), (pointer: coarse) and (max-width: 1100px) {
   #app { height: 100dvh; }

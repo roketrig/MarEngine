@@ -1,6 +1,6 @@
 // LNG gemisi – buhar türbinli makine dairesi (şematik). Birim: metre.
 // Eksenler: +X kıç, −X baş; −Z iskele, +Z sancak. Seviyeler: 0 tank top, 5 alt, 9.5 orta, 14 üst, 20 güverte
-import * as THREE from 'three';
+import * as THREE from '../vendor/three/three.module.min.js';
 import { kit, propeller } from './marine.js';
 import * as D from './details.js';
 

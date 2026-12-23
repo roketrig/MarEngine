@@ -1,7 +1,7 @@
 // Makine dairesi – şematik genel yerleşim (dökme yük gemisi, kıçta makine dairesi)
 // Eksenler: +X kıç (aft), +Y yukarı, +Z sancak (starboard), −Z iskele (port)
 // Seviyeler: tank top y=0, alt platform y=5, orta platform y=9.5, üst platform y=14, ana güverte y=20
-import * as THREE from 'three';
+import * as THREE from '../vendor/three/three.module.min.js';
 import { buildEngine } from './engine2t.js';
 import * as D from './details.js';
 

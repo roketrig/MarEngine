@@ -25,7 +25,7 @@ ES modülleri kullanıldığı için dosyayı çift tıklayarak değil, küçük
 python -m http.server 8765 --directory site
 ```
 
-Sonra tarayıcıda `http://localhost:8765`. Three.js CDN'den yüklendiği için internet bağlantısı gerekir.
+Sonra tarayıcıda `http://localhost:8765`. Three.js (0.170.0) `site/vendor/three` içinde olduğu için internet bağlantısı gerekmez.
 
 ## Uyarı
 Modeller eğitim amaçlı şematik çizimlerdir; gerçek motorların birebir kopyası değildir.

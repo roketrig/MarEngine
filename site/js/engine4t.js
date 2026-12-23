@@ -1,7 +1,7 @@
 // 4 zamanlı orta devirli dizel jeneratör seti – kodla üretilen şematik 3D model
 // Birim: metre. Eksenler: +X alternatör tarafı (çıkış ucu), −X serbest uç (turbo, pompalar)
 // +Y yukarı, +Z egzoz tarafı, −Z kam mili / yakıt pompası / şarj havası tarafı
-import * as THREE from 'three';
+import * as THREE from '../vendor/three/three.module.min.js';
 import * as D from './details.js';
 
 export const N_CYL = 6;

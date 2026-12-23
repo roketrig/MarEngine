@@ -1,7 +1,7 @@
 // 2 zamanlı kroshed ana makine – kodla üretilen şematik 3D model
 // Birim: 1 = 1 metre (MAN B&W S60ME-C ölçeğine yakın, şematik)
 // Eksenler: X = motor boyu (+X kıç/aft), Y = yukarı, +Z = egzoz tarafı, -Z = manevra tarafı
-import * as THREE from 'three';
+import * as THREE from '../vendor/three/three.module.min.js';
 import * as D from './details.js';
 
 export const N_CYL = 6;

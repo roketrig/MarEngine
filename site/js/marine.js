@@ -1,7 +1,7 @@
 // Yat ve tekne motorları – ortak 3D kütüphane (şematik)
 // kit(): malzeme, geometri, parça kaydı, patlatma, röntgen, kesit
 // engineCore(): sıralı / V, 2 veya 4 zamanlı, dizel veya benzinli çalışan motor çekirdeği
-import * as THREE from 'three';
+import * as THREE from '../vendor/three/three.module.min.js';
 import * as D from './details.js';
 
 const DEG = Math.PI / 180;

@@ -1,7 +1,7 @@
 // Detay kütüphanesi: cıvata, flanş, boru, korkuluk, ızgara.
 // Tüm detaylar tek bir birleştirilmiş geometri olarak üretilir (performans için).
-import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import * as THREE from '../vendor/three/three.module.min.js';
+import { mergeGeometries } from '../vendor/three/jsm/utils/BufferGeometryUtils.js';
 
 const UP = new THREE.Vector3(0, 1, 0);
 const V = (a) => (a.isVector3 ? a : new THREE.Vector3(...a));

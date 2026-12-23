@@ -1,6 +1,6 @@
 // Yat ve tekne motoru modelleri (şematik). Birim: metre.
 // Dıştan takma: +X tekne (pruva) tarafı, pervane −X'te. İçten takma: −X pruva, +X kıç (ayna).
-import * as THREE from 'three';
+import * as THREE from '../vendor/three/three.module.min.js';
 import { kit, engineCore, propeller, wrap } from './marine.js';
 
 const DEG = Math.PI / 180;
